@@ -149,8 +149,8 @@ export const LineChart: React.FC<LineChartProps> = (props: LineChartProps) => {
         ...chartAnimationOptions(reducedMotion),
         grid: {
           top: mobile && props.showLegend ? 70 : 40,
-          left: 60,
-          right: 70,
+          left: mobile ? 0 : 60,
+          right: mobile ? 0 : 70,
           bottom: props.xAxisSubLabels ? 55 : 40,
         },
         yAxis: {

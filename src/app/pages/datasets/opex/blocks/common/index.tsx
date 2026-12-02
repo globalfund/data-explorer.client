@@ -76,7 +76,7 @@ export const OpexPageChartBlock: React.FC<OpexPageChartBlockData> = (props) => {
           flexDirection: "row",
           alignItems: "flex-end",
           justifyContent: "space-between",
-          "@media (max-width: 767px)": {
+          "@media (max-width: 920px)": {
             gap: "16px",
             flexDirection: "column",
             alignItems: "flex-start",
@@ -112,7 +112,7 @@ export const OpexPageChartBlock: React.FC<OpexPageChartBlockData> = (props) => {
                 bgcolor: "transparent",
                 border: "1px solid transparent",
               },
-              "@media (max-width: 767px)": {
+              "@media (max-width: 920px)": {
                 maxWidth: "100%",
                 overflowX: "auto",
                 "> button": {

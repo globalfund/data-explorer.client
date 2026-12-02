@@ -182,6 +182,11 @@ export const OpexPageBlock1: React.FC = () => {
           paddingBottom: "12px",
           justifyContent: "space-between",
           borderBottom: "1px solid #CFD4DA",
+          "@media (max-width: 767px)": {
+            gap: "12px",
+            flexDirection: "column",
+            alignItems: "flex-start",
+          },
         }}
       >
         <Typography fontSize="14px" fontWeight="700" color="#373D43">

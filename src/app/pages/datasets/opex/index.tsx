@@ -41,13 +41,12 @@ export const OpexPage = () => {
         display="flex"
         alignItems="center"
         justifyContent="flex-end"
+        sx={{ "@media (max-width: 767px)": { justifyContent: "flex-start" } }}
       >
         {yearsLoading ? (
           <Skeleton variant="rectangular" width="100%" height={24} />
         ) : (
           <Typography fontSize="14px">
-            {/* {endYear} actuals to <b>30 June {endYear}</b> · forecast thereafter
-            · updated <b>1 July {endYear}</b> */}
             2026 Actuals to June 2026, Updated Q3 2026.
           </Typography>
         )}

@@ -131,7 +131,7 @@ export const BarChart: React.FC<BarChartProps> = (props: BarChartProps) => {
       > = {
         ...chartAnimationOptions(reducedMotion),
         grid: {
-          top: 40,
+          top: mobile ? 120 : 80,
           left: 20,
           right: 0,
           containLabel: true,

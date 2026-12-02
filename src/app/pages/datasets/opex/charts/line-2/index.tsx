@@ -196,10 +196,10 @@ export const LineChart2: React.FC<LineChart2Props> = (
       > = {
         ...chartAnimationOptions(reducedMotion),
         grid: {
-          top: 40,
-          left: 60,
-          right: 70,
-          bottom: props.xAxisSubLabels ? 55 : 40,
+          top: mobile ? 120 : 40,
+          left: mobile ? 0 : 60,
+          right: mobile ? 0 : 70,
+          bottom: 40,
         },
         yAxis: {
           name: "",
@@ -283,7 +283,8 @@ export const LineChart2: React.FC<LineChart2Props> = (
             (v) => v.data[v.data.length - 1],
             "desc",
           ).map((line) => line.name),
-          right: 0,
+          right: !mobile ? 0 : "auto",
+          left: !mobile ? "auto" : 0,
           itemGap: 20,
           itemWidth: 12,
           itemHeight: 12,

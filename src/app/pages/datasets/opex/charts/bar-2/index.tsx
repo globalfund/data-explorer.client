@@ -66,8 +66,8 @@ export const BarChart2: React.FC<BarChart2Props> = (props: BarChart2Props) => {
         ...chartAnimationOptions(reducedMotion),
         grid: {
           top: 40,
-          left: 20,
-          right: 20,
+          left: mobile ? 0 : 20,
+          right: mobile ? 0 : 20,
           containLabel: true,
           bottom: mobile ? 50 : 20,
         },
