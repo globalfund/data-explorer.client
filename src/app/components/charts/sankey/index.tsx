@@ -3,7 +3,10 @@ import sumBy from "lodash/sumBy";
 import Box from "@mui/material/Box";
 import { appColors } from "app/theme";
 import * as echarts from "echarts/core";
-import { chartTheme } from "app/components/charts/common/theme/config";
+import {
+  chartTheme,
+  chartRichLabelCompat,
+} from "app/components/charts/common/theme/config";
 import ReactDOMServer from "react-dom/server";
 import { SVGRenderer } from "echarts/renderers";
 import Typography from "@mui/material/Typography";
@@ -62,6 +65,7 @@ export const SankeyChart: React.FC<SankeyChartProps> = (
       const option: echarts.ComposeOption<
         SankeySeriesOption | TooltipComponentOption
       > = {
+        ...chartRichLabelCompat,
         ...(animateInView ? chartAnimationOptions(reducedMotion) : {}),
         blendMode: "color",
         series: {

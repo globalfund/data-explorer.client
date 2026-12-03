@@ -1,7 +1,10 @@
 import React from "react";
 import Box from "@mui/material/Box";
 import * as echarts from "echarts/core";
-import { chartTheme } from "app/components/charts/common/theme/config";
+import {
+  chartTheme,
+  chartRichLabelCompat,
+} from "app/components/charts/common/theme/config";
 import Divider from "@mui/material/Divider";
 import ReactDOMServer from "react-dom/server";
 import { SVGRenderer } from "echarts/renderers";
@@ -143,6 +146,7 @@ export const RadialChart: React.FC<RadialChartProps> = (
       const option: echarts.ComposeOption<
         PieSeriesOption | TooltipComponentOption
       > = {
+        ...chartRichLabelCompat,
         ...(animateInView ? chartAnimationOptions(reducedMotion) : {}),
         series: {
           type: "pie",
