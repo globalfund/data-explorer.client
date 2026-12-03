@@ -7,6 +7,7 @@ import Container from "@mui/material/Container";
 import { HeaderMenu } from "app/components/header-menu";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { HeaderSearch } from "app/components/header-search";
+import { HEADER_HEIGHT } from "app/components/header-menu/data";
 import { SkipToMainButton } from "app/components/skip-to-main-btn";
 import HeaderToolbarLogo from "app/assets/vectors/HeaderToolbarLogo.svg?react";
 
@@ -24,13 +25,13 @@ export const Header: React.FC = () => {
   return (
     <Box sx={{ zIndex: 1000, flexGrow: 1, top: 0, position: "sticky" }}>
       <SkipToMainButton />
-      <AppBar position="static" sx={{ background: "#FFFFFF" }}>
-        <Container maxWidth="lg" disableGutters sx={{ background: "#FFFFFF" }}>
+      <AppBar position="static" sx={{ background: "#FFF" }}>
+        <Container maxWidth="lg" disableGutters sx={{ background: "#FFF" }}>
           <Toolbar
             sx={{
-              height: "62px",
-              minHeight: "62px !important",
-              background: "#FFFFFF",
+              background: "#FFF",
+              height: HEADER_HEIGHT,
+              minHeight: `${HEADER_HEIGHT} !important`,
               "@media (max-width: 1279px)": {
                 width: "100%",
                 padding: "0 16px",

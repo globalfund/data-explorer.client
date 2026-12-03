@@ -12,6 +12,7 @@ import ArrowBack from "@mui/icons-material/ArrowBack";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import UserIcon from "app/assets/vectors/UserIcon.svg?react";
 import LogoutIcon from "app/assets/vectors/Logout.svg?react";
+import { HEADER_HEIGHT } from "app/components/header-menu/data";
 import HeaderMenuIcon from "app/assets/vectors/HeaderMenu.svg?react";
 import { HeaderSearchProps } from "app/components/header-search/data";
 import HeaderCloseIcon from "app/assets/vectors/HeaderClose.svg?react";
@@ -182,8 +183,8 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
         <Collapse
           sx={{
             left: 0,
-            top: "58px",
             width: "100vw",
+            top: HEADER_HEIGHT,
             position: "absolute",
           }}
           in={props.searchOpen}
@@ -192,8 +193,8 @@ export const HeaderSearch: React.FC<HeaderSearchProps> = (props) => {
             sx={{
               width: "100vw",
               padding: "0 16px",
-              height: "calc(100vh - 58px)",
               bgcolor: colors.primary.gray,
+              height: `calc(100vh - ${HEADER_HEIGHT})`,
             }}
           >
             <Typography

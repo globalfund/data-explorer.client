@@ -25,6 +25,7 @@ export interface TableProps {
   dataTreeStartExpandedFn?: (row: RowComponent, level: number) => boolean;
   onScrollToBottom?: () => void;
   disableHover?: boolean;
+  rowFormatter?: (row: RowComponent) => void;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
 }
 
