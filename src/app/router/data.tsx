@@ -26,6 +26,9 @@ import { ReportBuilderExportViewPage } from "app/pages/report-builder/export-vie
 import { SignIn } from "app/pages/sign-in";
 import { SignUp } from "app/pages/sign-up";
 import { AuthCallback } from "app/pages/auth-callback";
+import Button from "@mui/material/Button";
+import { NotFoundPage } from "app/pages/not-found";
+import { OpexPage } from "app/pages/datasets/opex";
 
 const DetailPageRedirect: React.FC<{
   type: "location" | "partner" | "grant";
@@ -101,6 +104,7 @@ const COMPONENT_MAP: Record<string, React.ComponentType> = {
   ReportBuilderAssetExportViewPage,
   GlossaryPage,
   ChangelogPage,
+  OpexPage,
   Debug,
   SignIn,
   SignUp,
@@ -157,6 +161,20 @@ export const ROUTES: RouteObject[] = [
               contact us
             </a>{" "}
             if the issue persists.
+            <br />
+            <Button
+              sx={{
+                marginTop: "10px",
+                borderRadius: "4px",
+                padding: "2px 16px",
+                fontWeight: "normal",
+                textTransform: "none",
+                border: "1px solid #000",
+              }}
+              onClick={() => window.location.reload()}
+            >
+              Refresh
+            </Button>
           </div>
         </div>
         <Footer />
@@ -167,19 +185,7 @@ export const ROUTES: RouteObject[] = [
       ...REDIRECT_ROUTES,
       {
         path: "*",
-        element: (
-          <div
-            style={{
-              width: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              height: "calc(100vh - 91px - 256px - 150px)",
-            }}
-          >
-            Page not found
-          </div>
-        ),
+        element: <NotFoundPage variant="default" />,
       },
     ],
   },

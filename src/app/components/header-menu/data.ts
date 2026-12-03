@@ -1,5 +1,6 @@
-import { colors } from "app/theme";
 import { getCMSDataField } from "app/utils/getCMSDataField";
+
+export const HEADER_HEIGHT = "62px";
 
 export interface HeaderMenuProps {
   mobileMenuOpen: boolean;
@@ -104,6 +105,30 @@ export const getPages = (cmsData: any): HeaderMenuPage[] => {
       link: "/grants",
     },
     {
+      id: "secretariat",
+      label: getCMSDataField(
+        cmsData,
+        "componentsHeader.secretariatLabel",
+        "Secretariat",
+      ),
+      subPages: [
+        {
+          id: "opex",
+          label: getCMSDataField(
+            cmsData,
+            "componentsHeader.opexLabel",
+            "OPEX data",
+          ),
+          link: "/opex",
+          description: getCMSDataField(
+            cmsData,
+            "componentsHeader.opexDescription",
+            "Operating expenses by year & category",
+          ),
+        },
+      ],
+    },
+    {
       id: "my-reports",
       label: getCMSDataField(
         cmsData,
@@ -133,6 +158,8 @@ export function isNavButtonActive(id: string, path: string): boolean {
       return path.includes("/geography") || path.includes("/location");
     case "grants":
       return path.includes("/grants") || path.includes("/grant");
+    case "secretariat":
+      return path.includes("/opex");
     case "my-reports":
       return path.includes("/report-builder");
     default:
@@ -141,5 +168,5 @@ export function isNavButtonActive(id: string, path: string): boolean {
 }
 
 export const activeButtonStateStyle = {
-  borderBottom: `4px solid ${colors.primary.black}`,
+  background: "#F8F9FA",
 };

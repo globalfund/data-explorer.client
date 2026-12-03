@@ -7,9 +7,11 @@ import Divider from "@mui/material/Divider";
 import { Helmet } from "react-helmet-async";
 import Typography from "@mui/material/Typography";
 import { useCMSData } from "app/hooks/useCMSData";
+import { NotFoundPage } from "app/pages/not-found";
 import { PageLoader } from "app/components/page-loader";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Breadcrumbs } from "app/components/breadcrumbs";
+import { useNavigate, useParams } from "react-router-dom";
 import { GrantTargetsResults } from "./views/targets-results";
 import { GrantOverview } from "app/pages/grant/views/overview";
 import { DetailPageTabs } from "app/components/detail-page-tabs";
@@ -143,7 +145,30 @@ export const Grant: React.FC = () => {
   };
 
   const titleSplits = React.useMemo(() => {
-    return splitStringInMiddle(dropdownSelected?.title || "");
+    let title = dropdownSelected?.title ?? "";
+    // check if title has a period of 2 dates at the end of the string, like "Grant Title (01-Jan-2020-31-Dec-2020)", and if so, extract it and reformat it to "Grant Title (01 Jan 2020 - 31 Dec 2020)"
+    const dateRangeMatch = title.match(
+      /\((\d{2}-[A-Za-z]{3}-\d{4})-(\d{2}-[A-Za-z]{3}-\d{4})\)$/,
+    );
+    if (dateRangeMatch) {
+      const startDate = new Date(dateRangeMatch[1]);
+      const endDate = new Date(dateRangeMatch[2]);
+      const formattedStartDate = startDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+      const formattedEndDate = endDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+      title = title.replace(
+        dateRangeMatch[0],
+        `(${formattedStartDate} - ${formattedEndDate})`,
+      );
+    }
+    return splitStringInMiddle(title);
   }, [dropdownSelected?.title]);
 
   const view = React.useMemo(() => {
@@ -296,21 +321,7 @@ export const Grant: React.FC = () => {
   );
 
   if (notFound) {
-    return (
-      <Box
-        sx={{
-          gap: "2px",
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "calc(100vh - 91px - 256px - 150px)",
-        }}
-      >
-        Grant page with code "{params.id}" not found.
-        <Link to="/grants">Go to grants page</Link>
-      </Box>
-    );
+    return <NotFoundPage code={params.id} variant="grant" />;
   }
 
   return (
@@ -321,6 +332,17 @@ export const Grant: React.FC = () => {
           href={`${window.location.origin}/grant/${params.id}/${params.ip}/${params.tab}`}
         />
       </Helmet>
+      <Breadcrumbs
+        items={[
+          { label: "Homepage", path: "/" },
+          { label: "/" },
+          { label: "Grants", path: "/grants" },
+          { label: "/" },
+          {
+            label: params.id ?? "",
+          },
+        ]}
+      />
       <Box padding="50px 0">
         <Typography variant="h1" lineHeight={1.2}>
           {params.id}
