@@ -16,6 +16,13 @@ import { useClickOutsideEditor } from "app/hooks/useClickOutsideEditorComponent"
 import ResizableGrid, { IGridItem } from "./resizable";
 import { isEqual } from "lodash";
 import { ReportItemContent } from "app/pages/report-builder/component-registry/content";
+import {
+  getReportItemLabel,
+  isReportContainer,
+} from "app/pages/report-builder/component-registry/move";
+import { MoveHandle } from "app/pages/report-builder/builder/components/move/handle";
+import { useReportMove } from "app/pages/report-builder/builder/components/move/context";
+import { GridCellDropZone } from "app/pages/report-builder/builder/components/move/drop-targets";
 
 const GridItem: React.FC<{
   item: RBReportItem;
@@ -28,6 +35,7 @@ const GridItem: React.FC<{
   );
 
   const active = selectedController?.id === item.id;
+  const { draggingId, movedId } = useReportMove();
 
   const containerSx = {
     width: "100%",
@@ -100,6 +108,16 @@ const GridItem: React.FC<{
       sx={{
         width: "100%",
         height: "100%",
+        position: "relative",
+        borderRadius: "4px",
+        opacity: draggingId === item.id ? 0.4 : 1,
+        outline:
+          movedId === item.id ? "2px solid #3154F4" : "2px solid transparent",
+        outlineOffset: "1px",
+        transition: "outline-color 0.4s ease-in-out, opacity 0.15s",
+        "&:hover .rb-move-handle, &:focus-within .rb-move-handle": {
+          opacity: 1,
+        },
       }}
       onClick={() => {
         if (!viewMode) {
@@ -126,6 +144,24 @@ const GridItem: React.FC<{
           }}
         />
       </Box>
+      {!viewMode && isReportContainer(parentItem) && (
+        <MoveHandle
+          itemId={item.id}
+          itemType={item.type}
+          label={getReportItemLabel(parentItem.data.items, item)}
+          sx={{
+            top: "4px",
+            left: "4px",
+            zIndex: 2,
+            position: "absolute",
+            bgcolor: "#ffffff",
+            border: "1px solid #CFD4DA",
+            opacity: active ? 1 : 0,
+            transition: "opacity 0.15s",
+            "&:hover": { bgcolor: "#F8F9FA" },
+          }}
+        />
+      )}
     </Box>
   );
 };
@@ -342,6 +378,14 @@ export const ReportBuilderPageGrid: React.FC<{
       >
         {(resizableItem, index) => {
           const item = selectedItem.data.items?.[index];
+          const gridItem = (
+            <GridItem
+              item={item}
+              viewMode={viewMode}
+              setSelectedController={setSelectedController}
+              parentItem={selectedItem}
+            />
+          );
           return (
             <Box
               key={index}
@@ -351,12 +395,13 @@ export const ReportBuilderPageGrid: React.FC<{
                 minWidth: 0,
               }}
             >
-              <GridItem
-                item={item}
-                viewMode={viewMode}
-                setSelectedController={setSelectedController}
-                parentItem={selectedItem}
-              />
+              {viewMode ? (
+                gridItem
+              ) : (
+                <GridCellDropZone containerId={selectedItem.id} index={index}>
+                  {gridItem}
+                </GridCellDropZone>
+              )}
             </Box>
           );
         }}

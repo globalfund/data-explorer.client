@@ -191,16 +191,21 @@ export const FileTabView: React.FC = () => {
                         <Button
                           key={subItem.id}
                           startIcon={subOption?.icon}
-                          onClick={handleItemClick({
-                            open: true,
-                            id: subItem.id,
-                            type: subItem.type,
-                            parent: {
-                              id: item.id,
-                              type: item.type,
-                              open: false,
-                            },
-                          })}
+                          onClick={(event) => {
+                            // Otherwise the row around it selects the grid
+                            // or column instead.
+                            event.stopPropagation();
+                            handleItemClick({
+                              open: true,
+                              id: subItem.id,
+                              type: subItem.type,
+                              parent: {
+                                id: item.id,
+                                type: item.type,
+                                open: false,
+                              },
+                            })();
+                          }}
                           sx={
                             subItem.id === selectedItem?.id
                               ? { bgcolor: "#d6ddfd" }

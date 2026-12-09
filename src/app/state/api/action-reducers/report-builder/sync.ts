@@ -5,6 +5,10 @@ import {
   hydrateReportItems,
   persistedReportItemsChanged,
 } from "app/utils/reportBuilderState";
+import {
+  ReportMoveTarget,
+  resolveReportItemMove,
+} from "app/pages/report-builder/component-registry/move";
 
 export type RBReportItemTypes =
   | "text"
@@ -205,6 +209,11 @@ export interface RBReportItemsModel {
   removeItem: Action<RBReportItemsModel, string>;
   setItems: Action<RBReportItemsModel, RBReportItem[]>;
   editItem: Action<RBReportItemsModel, RBReportItem>;
+  /** Moves a component on the canvas, into or out of a grid or column cell. */
+  moveItem: Action<
+    RBReportItemsModel,
+    { itemId: string; target: ReportMoveTarget }
+  >;
   editGridItem: Action<
     RBReportItemsModel,
     { gridId: string; item: RBReportItem }
@@ -549,6 +558,17 @@ export const RBReportItemsState: RBReportItemsModel = {
         state.dirty = true;
       }
       state.items[index] = payload;
+    }
+  }),
+  moveItem: action((state, payload) => {
+    const result = resolveReportItemMove(
+      state.items,
+      payload.itemId,
+      payload.target,
+    );
+    if (result.status === "moved") {
+      state.items = result.items;
+      state.dirty = true;
     }
   }),
   deleteGridItem: action((state, payload) => {

@@ -17,6 +17,7 @@ module.exports = {
     "src/app/utils/reportBuilderState.ts",
     "src/app/utils/exportReport.ts",
     "src/app/pages/report-builder/component-registry/model.ts",
+    "src/app/pages/report-builder/component-registry/move.ts",
     "src/app/pages/report-builder/hooks/*",
     "src/app/pages/report-builder/builder/components/table/options.ts",
     "src/app/pages/report-builder/builder/components/dataset-select-modal/utils.ts",
