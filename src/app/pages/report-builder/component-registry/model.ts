@@ -17,7 +17,8 @@ export interface CreateReportItemOptions {
   options?: Record<string, any>;
 }
 
-const createUnknownItem = (
+/** An empty grid or column cell, sized as the cell it fills. */
+export const createUnknownItem = (
   width: string,
   height: string,
 ): ReportItemOf<"unknown"> => ({

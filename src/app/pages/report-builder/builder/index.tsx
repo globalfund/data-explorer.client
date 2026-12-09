@@ -2,11 +2,9 @@ import React from "react";
 import { colors } from "app/theme";
 import Box from "@mui/material/Box";
 import { useTitle } from "react-use";
-import { move } from "@dnd-kit/helpers";
 import Button from "@mui/material/Button";
 import { uniqueId } from "app/utils/uniqueId";
 import Typography from "@mui/material/Typography";
-import { DragDropProvider } from "@dnd-kit/react";
 import { PageLoader } from "app/components/page-loader";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -24,6 +22,8 @@ import { ReportBuilderMobileBottomBar } from "app/pages/report-builder/main/comp
 import { createReportItem } from "app/pages/report-builder/component-registry/model";
 import { ReportItemContent } from "app/pages/report-builder/component-registry/renderer";
 import { ReportBuilderLoadError } from "app/pages/report-builder/components/load-error";
+import { getReportItemLabel } from "app/pages/report-builder/component-registry/move";
+import { ReportMoveProvider } from "app/pages/report-builder/builder/components/move/provider";
 
 const ReportBuilderDesktopPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -52,10 +52,6 @@ const ReportBuilderDesktopPage: React.FC = () => {
   const reportState = useStoreState((state) => state.RBReportItemsState);
   const items = reportState.items;
   const addedItemRef = React.useRef(items.length > 0);
-
-  const setItems = useStoreActions(
-    (actions) => actions.RBReportItemsState.setItems,
-  );
 
   const setNotes = useStoreActions(
     (actions) => actions.RBReportNotesState.setValue,
@@ -220,11 +216,7 @@ const ReportBuilderDesktopPage: React.FC = () => {
             />
           </Box>
         )}
-        <DragDropProvider
-          onDragOver={(event) => {
-            setItems(move(items, event));
-          }}
-        >
+        <ReportMoveProvider>
           {!reportQuery.isLoading && !reportQuery.isError && isOwner && (
             <Box
               id="items-container"
@@ -267,16 +259,17 @@ const ReportBuilderDesktopPage: React.FC = () => {
               {items.map((item, index) => (
                 <ItemComponent
                   key={item.id}
-                  id={item.id}
+                  item={item}
                   index={index}
-                  childrenData={[]}
+                  label={getReportItemLabel(items, item)}
+                  isLast={index === items.length - 1}
                 >
                   <ReportItemContent item={item} />
                 </ItemComponent>
               ))}
             </Box>
           )}
-        </DragDropProvider>
+        </ReportMoveProvider>
       </Box>
     </React.Fragment>
   );

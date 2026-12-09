@@ -1,79 +1,76 @@
 import React from "react";
 import Box from "@mui/material/Box";
-import DragIndicator from "@mui/icons-material/DragIndicator";
 import { useStoreState } from "app/state/store/hooks";
-import { useSortable } from "@dnd-kit/react/sortable";
+import { RBReportItem } from "app/state/api/action-reducers/report-builder/sync";
+import { MoveHandle } from "app/pages/report-builder/builder/components/move/handle";
+import { useReportMove } from "app/pages/report-builder/builder/components/move/context";
+import {
+  CanvasInsertionLine,
+  useCanvasDropTarget,
+} from "app/pages/report-builder/builder/components/move/drop-targets";
 
 interface ItemComponentProps {
-  id: string;
+  item: RBReportItem;
   index: number;
-  childrenData: any[];
+  /** The layer name, e.g. "Chart1". */
+  label: string;
+  isLast: boolean;
   children: React.ReactNode;
-  viewMode?: boolean;
 }
 
-const style = {
-  width: "100%",
-  transform: "translate(0px, 0px)",
-};
-
+/** A top-level block on the canvas, with its move handle on the left. */
 export const ItemComponent = (props: ItemComponentProps) => {
-  const { id, children: content, index } = props;
+  const { item, index, label, isLast, children: content } = props;
+  const { id } = item;
 
   const selectedController = useStoreState(
     (state) => state.RBReportItemsControllerState.item,
   );
-
   const active =
-    !props.viewMode &&
-    (selectedController?.id === id || selectedController?.parent?.id === id);
+    selectedController?.id === id || selectedController?.parent?.id === id;
 
-  const handleRef = React.useRef<HTMLButtonElement | null>(null);
-  const [element, setElement] = React.useState<Element | null>(null);
+  const { draggingId, target, movedId } = useReportMove();
+  const dropRef = useCanvasDropTarget(id, index);
 
-  const { isDragging } = useSortable({
-    id,
-    index,
-    handle: handleRef,
-    element,
-  });
+  const lineBefore = target?.kind === "canvas" && target.index === index;
+  const lineAfter =
+    isLast && target?.kind === "canvas" && target.index === index + 1;
 
   return (
     <Box
-      data-shadow={isDragging}
+      ref={dropRef}
       id={`container-${id}`}
       className="order-item-container"
+      data-dragging={draggingId === id}
       sx={{
-        ...style,
-        opacity: isDragging ? 0.5 : 1,
+        width: "100%",
         position: "relative",
-        border: active ? "0.5px solid #3154F4" : "0.5px solid transparent",
         borderRadius: "4px",
+        opacity: draggingId === id ? 0.5 : 1,
+        border: active ? "0.5px solid #3154F4" : "0.5px solid transparent",
+        outline: movedId === id ? "2px solid #3154F4" : "2px solid transparent",
+        outlineOffset: "2px",
+        transition: "outline-color 0.4s ease-in-out, opacity 0.15s",
       }}
-      ref={setElement}
     >
+      {lineBefore && <CanvasInsertionLine position="before" />}
       <Box
         id={`item-${id}`}
         className="drag-indicator"
         sx={{
           top: 0,
           zIndex: 1,
-          left: "-22px",
+          left: "-26px",
           height: "100%",
-          cursor: isDragging ? "grabbing" : "grab",
+          display: "flex",
           position: "absolute",
           alignItems: "center",
-          justifyContent: "center",
-          display:
-            props.childrenData[props.index]?.structure === null
-              ? "none"
-              : "flex",
         }}
-        ref={handleRef}
       >
-        <DragIndicator fontSize="small" />
+        <MoveHandle itemId={id} itemType={item.type} label={label} />
       </Box>
       {content}
+      {lineAfter && <CanvasInsertionLine position="after" />}
     </Box>
   );
 };
