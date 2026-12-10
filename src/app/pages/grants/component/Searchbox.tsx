@@ -24,7 +24,6 @@ export default function Searchbox(props: SearchboxProps) {
           background: "#F8F8F8",
           width: "410px",
           color: "#000",
-          outline: "none",
           padding: "0 8px",
           fontSize: "14px",
           height: "100%",

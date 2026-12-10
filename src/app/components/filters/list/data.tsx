@@ -88,7 +88,6 @@ export const STORY_DATA_VARIANT_1: FilterGroupModel[] = [
 
 export const SearchInput = styled.input`
   width: 100%;
-  outline: none;
   font-size: 14px;
   font-weight: 400;
   border-radius: 5px;

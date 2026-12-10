@@ -43,8 +43,25 @@ body::-webkit-scrollbar-thumb {
 }
 
 * {
-  outline: none;
   font-family: "Inter", "Helvetica Neue", sans-serif;
+}
+
+/*
+ * Focus indicators (WCAG 2.4.7 / 2.4.11).
+ * Show a visible outline only for keyboard focus; hide it for mouse/touch focus.
+ * Scoped under :root to out-rank component-level `outline: 0` (e.g. MUI ButtonBase).
+ */
+:root {
+  --focus-ring-color: #002561;
+}
+
+:root :focus:not(:focus-visible) {
+  outline: none;
+}
+
+:root :focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 button {

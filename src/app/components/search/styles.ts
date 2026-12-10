@@ -29,7 +29,6 @@ export const MobileContainer = styled(Box)`
 
 export const Input = styled.input`
   width: 100%;
-  outline: none;
   font-size: 16px;
   font-weight: 400;
   border-style: none;
