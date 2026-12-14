@@ -11,7 +11,7 @@ import { NotFoundPage } from "app/pages/not-found";
 import { PageLoader } from "app/components/page-loader";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { Breadcrumbs } from "app/components/breadcrumbs";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { GrantTargetsResults } from "./views/targets-results";
 import { GrantOverview } from "app/pages/grant/views/overview";
 import { DetailPageTabs } from "app/components/detail-page-tabs";
@@ -182,9 +182,13 @@ export const Grant: React.FC = () => {
       case "documents":
         return <GrantDocuments />;
       default:
-        return <div />;
+        // Unknown tab: send the visitor to the overview tab instead of an
+        // empty page.
+        return (
+          <Navigate to={`/grant/${params.id}/${params.ip}/overview`} replace />
+        );
     }
-  }, [params.tab]);
+  }, [params.id, params.ip, params.tab]);
 
   React.useEffect(() => {
     setDropdownSelected(

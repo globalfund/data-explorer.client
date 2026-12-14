@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import isEqual from "lodash/isEqual";
 import { Helmet } from "react-helmet-async";
 import Divider from "@mui/material/Divider";
-import { useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import Typography from "@mui/material/Typography";
 import { useCMSData } from "app/hooks/useCMSData";
 import { NotFoundPage } from "app/pages/not-found";
@@ -309,9 +309,11 @@ export const Location: React.FC = () => {
           <Results resultsYear={resultsYear} setResultsYear={setResultsYear} />
         );
       default:
-        return <div />;
+        // Unknown tab (e.g. legacy links like /location/UZB/documents):
+        // send the visitor to the overview tab instead of an empty page.
+        return <Navigate to={`/location/${params.id}/overview`} replace />;
     }
-  }, [params.tab, resultsYear]);
+  }, [params.id, params.tab, resultsYear]);
 
   const tabs = React.useMemo(() => {
     const newTabs = [...LOCATION_TABS];
