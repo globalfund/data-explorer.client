@@ -166,7 +166,7 @@ export function Options() {
       }}
     >
       {createAsset.isPending && <PageLoader />}
-      <IconButton onClick={handleOpen}>
+      <IconButton aria-label="More options" onClick={handleOpen}>
         <MoreVert htmlColor="#252C34" />
       </IconButton>
 

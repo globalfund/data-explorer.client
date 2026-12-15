@@ -32,6 +32,7 @@ const ExternalDatasetCard = ({
       component="button"
       type="button"
       data-cy="rb-external-dataset-card"
+      data-tooltip={`Select ${dataset.title}`}
       aria-pressed={active}
       onClick={() => onSelect(dataset)}
       sx={{

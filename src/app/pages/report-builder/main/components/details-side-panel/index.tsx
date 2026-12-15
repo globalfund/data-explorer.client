@@ -107,7 +107,7 @@ export const ReportBuilderDetailsSidePanel: React.FC<{
             "File Details",
           )}
         </Typography>
-        <IconButton onClick={onClose}>
+        <IconButton aria-label="Close" onClick={onClose}>
           <CloseIcon fontSize="small" htmlColor="#000" />
         </IconButton>
       </Box>

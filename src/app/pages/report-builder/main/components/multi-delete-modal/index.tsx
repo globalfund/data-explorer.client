@@ -104,7 +104,7 @@ export const ReportBuilderMultiDeleteModal: React.FC<
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

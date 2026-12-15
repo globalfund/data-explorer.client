@@ -110,7 +110,7 @@ export const ReportBuilderNewReportModal: React.FC<
               "Create a New Report",
             )}
           </Typography>
-          <IconButton onClick={onClose} sx={{ mr: "-12px" }}>
+          <IconButton aria-label="Close" onClick={onClose} sx={{ mr: "-12px" }}>
             <CloseIcon fontSize="small" htmlColor="#000" />
           </IconButton>
         </Box>

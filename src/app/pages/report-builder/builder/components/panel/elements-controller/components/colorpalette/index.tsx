@@ -46,6 +46,9 @@ export function ColorPalette(props: Readonly<ColorPaletteProps>) {
       ) : null}
       <Button
         variant="text"
+        aria-label={
+          activePalette ? `Color palette: ${activePalette.label}` : undefined
+        }
         onClick={(event) => handleOpenMenu(event)}
         sx={{
           fontWeight: "400",

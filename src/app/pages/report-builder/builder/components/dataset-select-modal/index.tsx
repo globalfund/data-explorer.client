@@ -441,7 +441,7 @@ export const DatasetSelectModal: React.FC<{
             </Box>
           </Box>
           <IconButton
-            aria-label="Close asset library"
+            aria-label="Close"
             onClick={onClose}
             sx={{
               width: 34,

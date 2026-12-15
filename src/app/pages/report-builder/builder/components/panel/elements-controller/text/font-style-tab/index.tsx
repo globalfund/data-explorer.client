@@ -252,6 +252,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
         <Box sx={{ display: "flex", alignItems: "center", gap: "13px" }}>
           {/* Alignment */}
           <IconButton
+            aria-label="Align left"
             onClick={() => editor.chain().focus().setTextAlign("left").run()}
             className={
               editorState.isAlignLeft ? "active-icon-button" : "icon-button"
@@ -260,6 +261,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
             <FormatAlignLeft fontSize="small" htmlColor="#495057" />
           </IconButton>
           <IconButton
+            aria-label="Align center"
             onClick={() => editor.chain().focus().setTextAlign("center").run()}
             className={
               editorState.isAlignCenter ? "active-icon-button" : "icon-button"
@@ -268,6 +270,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
             <FormatAlignCenter fontSize="small" htmlColor="#495057" />
           </IconButton>
           <IconButton
+            aria-label="Align right"
             onClick={() => editor.chain().focus().setTextAlign("right").run()}
             className={
               editorState.isAlignRight ? "active-icon-button" : "icon-button"
@@ -289,6 +292,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
           </Typography>
 
           <ColorPicker
+            label="Text Color"
             color={ColorService.convert("hex", editorState.color)}
             onChange={(color) => {
               editor.chain().setColor(color.hex).run();
@@ -308,6 +312,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
           </Typography>
 
           <ColorPicker
+            label="Highlight Color"
             color={
               editorState.bgColor === "transparent"
                 ? null
@@ -336,13 +341,22 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: "13px" }}>
           {/* Indent / Outdent / Bullet list */}
-          <IconButton onClick={() => addIndent()} className="icon-button">
+          <IconButton
+            aria-label="Increase indent"
+            onClick={() => addIndent()}
+            className="icon-button"
+          >
             <ParagraphAdd />
           </IconButton>
-          <IconButton onClick={() => removeIndent()} className="icon-button">
+          <IconButton
+            aria-label="Decrease indent"
+            onClick={() => removeIndent()}
+            className="icon-button"
+          >
             <ParagraphRemove />
           </IconButton>
           <IconButton
+            aria-label="Bulleted list"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             className={
               editorState.isBulletList ? "active-icon-button" : "icon-button"
@@ -355,6 +369,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
           {/* Lists */}
 
           <IconButton
+            aria-label="Numbered list"
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             className={
               editorState.isOrderedList ? "active-icon-button" : "icon-button"
@@ -365,6 +380,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
 
           {/* Strikethrough */}
           <IconButton
+            aria-label="Strikethrough"
             onClick={() => editor.chain().focus().toggleStrike().run()}
             className={
               editorState.isStrikethrough ? "active-icon-button" : "icon-button"
@@ -375,6 +391,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
           {/* Underline */}
 
           <IconButton
+            aria-label="Underline"
             onClick={() => editor.chain().focus().toggleUnderline().run()}
             className={
               editorState.isUnderlined ? "active-icon-button" : "icon-button"
@@ -387,6 +404,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
       <Box sx={{ display: "flex", alignItems: "center", gap: "13px" }}>
         {/* Link */}
         <IconButton
+          aria-label="Link"
           onClick={setLink}
           className={editorState.isLink ? "active-icon-button" : "icon-button"}
         >
@@ -394,6 +412,7 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
         </IconButton>
         {/* Blockquote */}
         <IconButton
+          aria-label="Quote"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={
             editorState.isBlockquote ? "active-icon-button" : "icon-button"

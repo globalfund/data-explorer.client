@@ -260,6 +260,7 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = (
         {PAGES[3].label}
       </HeaderMenuButton>
       <Popover
+        data-no-action-tooltip
         disableScrollLock
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}

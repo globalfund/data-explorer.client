@@ -22,7 +22,11 @@ export const Header: React.FC = () => {
   }, [location.pathname]);
 
   return (
-    <Box sx={{ zIndex: 1000, flexGrow: 1, top: 0, position: "sticky" }}>
+    // The site header keeps its own tooltips on Report Builder pages.
+    <Box
+      data-no-action-tooltip
+      sx={{ zIndex: 1000, flexGrow: 1, top: 0, position: "sticky" }}
+    >
       <SkipToMainButton />
       <AppBar position="static" sx={{ background: "#FFFFFF" }}>
         <Container maxWidth="lg" disableGutters sx={{ background: "#FFFFFF" }}>

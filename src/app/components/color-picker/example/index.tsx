@@ -53,6 +53,8 @@ interface IColorPickerProps {
   onChange: (color: IColor) => void;
   onChangeComplete?: (color: IColor) => void;
   onResetColor: () => void; // Added onreset prop for reset functionality
+  // Names the swatch button, e.g. "Text Color".
+  label?: string;
 }
 
 export const ColorPicker = ({
@@ -63,6 +65,7 @@ export const ColorPicker = ({
   onChangeComplete,
   triggerWidth,
   onResetColor = () => {}, // Added onreset prop for reset functionality
+  label,
 }: IColorPickerProps) => {
   const [recentlyUsedColors, setRecentlyUsedColors] = useLocalStorage(
     "recentlyUsedColors",
@@ -116,6 +119,7 @@ export const ColorPicker = ({
           onChange={handleTriggerInputChange}
           onClick={handleTriggerColorPicker}
           triggerWidth={triggerWidth}
+          label={label}
         />
 
         <Popper

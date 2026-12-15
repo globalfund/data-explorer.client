@@ -45,6 +45,7 @@ const PaletteField = ({
       </Typography>
       <Button
         variant="text"
+        aria-label={`Color palette: ${activePalette.label}`}
         onClick={(event) => setAnchorEl(event.currentTarget)}
         sx={{
           gap: "4px",

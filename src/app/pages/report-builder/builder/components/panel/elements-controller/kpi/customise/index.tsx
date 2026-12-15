@@ -117,6 +117,10 @@ export function Customise() {
         </Typography>
         <Button
           variant="text"
+          aria-label={`Type: ${
+            lineOptions.find((option) => option.value === lineMenuOption)
+              ?.label ?? ""
+          }`}
           onClick={(event) => handleOpenMenu(event)}
           endIcon={
             isLineOptionMenuActive ? <KeyboardArrowUp /> : <KeyboardArrowDown />
@@ -172,6 +176,7 @@ export function Customise() {
             Line Stroke Color
           </Typography>
           <ColorPicker
+            label="Line Stroke Color"
             color={ColorService.convert(
               "hex",
               selectedItem?.options?.innerLine?.borderColor || "#000000",

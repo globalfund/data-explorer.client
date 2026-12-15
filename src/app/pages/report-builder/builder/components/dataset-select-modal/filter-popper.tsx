@@ -95,7 +95,12 @@ const FilterPopper: React.FC<FilterPopperProps> = ({
               <Typography color="#000000" fontSize="16px" fontWeight={700}>
                 Filter
               </Typography>
-              <IconButton onClick={handleClose} sx={{ p: 0 }} disableRipple>
+              <IconButton
+                aria-label="Close"
+                onClick={handleClose}
+                sx={{ p: 0 }}
+                disableRipple
+              >
                 <Close />
               </IconButton>
             </Box>

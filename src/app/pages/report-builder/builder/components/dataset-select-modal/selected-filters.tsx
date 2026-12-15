@@ -78,6 +78,7 @@ const SelectedFilters: React.FC<SelectedFiltersProps> = ({
                       {d.name}
                     </Typography>
                     <IconButton
+                      aria-label={`Remove filter on ${d.name}`}
                       disableRipple
                       sx={{ p: 0, color: "inherit", width: 14, height: 14 }}
                       onClick={() => {

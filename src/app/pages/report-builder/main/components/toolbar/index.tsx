@@ -181,6 +181,7 @@ export const ReportBuilderToolbar: React.FC<{
           }}
         >
           <RBDropdown
+            label="Sort by"
             height={45}
             width={220}
             fontSize="16px"
@@ -199,6 +200,7 @@ export const ReportBuilderToolbar: React.FC<{
                 background: "transparent",
               },
             }}
+            aria-label="New folder"
             onClick={onNewFolderClick}
           >
             <NewFolderIcon width={18} height={18} />

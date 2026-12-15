@@ -65,7 +65,7 @@ export const ReportBuilderSelectGridModal: React.FC<{
               "Select Grid Structure",
             )}
           </Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

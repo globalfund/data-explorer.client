@@ -157,6 +157,7 @@ export function Dimension(props: Readonly<DimensionProps>) {
           }}
         >
           <IconButton
+            aria-label={`Clear ${props.label}`}
             sx={{
               display: props.selectedValue.length ? "flex" : "none !important",
             }}
@@ -175,7 +176,7 @@ export function Dimension(props: Readonly<DimensionProps>) {
               display: props.selectedValue ? "flex" : "none",
             }}
           />
-          <IconButton>
+          <IconButton aria-label={`Choose ${props.label}`}>
             {anchorEl ? (
               <KeyboardArrowUp htmlColor="#000" />
             ) : (

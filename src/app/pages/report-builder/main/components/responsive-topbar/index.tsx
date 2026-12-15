@@ -111,6 +111,7 @@ export const ReportBuilderResponsiveTopbar: React.FC<{
       }}
     >
       <RBDropdown
+        label="Show"
         height={45}
         width={223}
         fontSize="16px"

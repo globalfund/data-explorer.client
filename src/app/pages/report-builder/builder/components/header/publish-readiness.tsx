@@ -63,6 +63,7 @@ export const PublishReadinessPopover: React.FC<
             <ButtonBase
               data-cy="rb-publish-readiness-issue"
               data-id={issue.itemId}
+              data-tooltip={`Fix ${issue.label}`}
               onClick={() => onFix(issue)}
               sx={{
                 gap: "8px",

@@ -141,7 +141,11 @@ export const DraggablePopper: React.FC<{
             htmlColor="#373d43"
             sx={{ cursor: "move", transform: "rotate(90deg)" }}
           />
-          <IconButton onClick={() => setOpen(false)} sx={{ padding: 0 }}>
+          <IconButton
+            aria-label="Close"
+            onClick={() => setOpen(false)}
+            sx={{ padding: 0 }}
+          >
             <Close fontSize="medium" htmlColor="#373d43" />
           </IconButton>
         </Box>

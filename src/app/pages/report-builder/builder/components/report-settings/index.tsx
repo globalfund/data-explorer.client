@@ -19,6 +19,17 @@ export const ReportBuilderPageReportSettings: React.FC = () => {
 
   const report = useStoreState((state) => state.RBReportItemsState);
 
+  const fileTabLabel = getCMSDataField(
+    cmsData,
+    "pagesReportBuilderBuilder.fileTab",
+    "File",
+  );
+  const settingsTabLabel = getCMSDataField(
+    cmsData,
+    "pagesReportBuilderBuilder.settingsTab",
+    "Settings",
+  );
+
   const handleExpandToggle = () => {
     setIsExpanded(!isExpanded);
   };
@@ -89,7 +100,10 @@ export const ReportBuilderPageReportSettings: React.FC = () => {
                 "Report Settings",
               )}
           </Typography>
-          <IconButton onClick={handleExpandToggle}>
+          <IconButton
+            aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
+            onClick={handleExpandToggle}
+          >
             {isExpanded ? <MinimizeIcon /> : <MaximizeIcon />}
           </IconButton>
         </Box>
@@ -126,11 +140,9 @@ export const ReportBuilderPageReportSettings: React.FC = () => {
               "pagesReportBuilderBuilder.fileTabAriaLabel",
               "file",
             )}
-            label={getCMSDataField(
-              cmsData,
-              "pagesReportBuilderBuilder.fileTab",
-              "File",
-            )}
+            label={fileTabLabel}
+            // The tooltip uses the visible label, not the lowercase aria-label.
+            data-tooltip={fileTabLabel}
           />
           <Tab
             value="settings"
@@ -139,11 +151,8 @@ export const ReportBuilderPageReportSettings: React.FC = () => {
               "pagesReportBuilderBuilder.settingsTabAriaLabel",
               "settings",
             )}
-            label={getCMSDataField(
-              cmsData,
-              "pagesReportBuilderBuilder.settingsTab",
-              "Settings",
-            )}
+            label={settingsTabLabel}
+            data-tooltip={settingsTabLabel}
           />
         </Tabs>
         {renderTabPanel()}

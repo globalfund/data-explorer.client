@@ -76,6 +76,7 @@ const AssetCard: React.FC<{
   <Box
     role="button"
     tabIndex={0}
+    data-tooltip={`Select ${asset.name}`}
     onClick={onClick}
     onKeyDown={(event) => {
       if (event.key === "Enter" || event.key === " ") {

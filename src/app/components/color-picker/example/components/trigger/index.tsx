@@ -11,6 +11,7 @@ interface ITrigger {
   onChange: (color: string) => void;
   onClick: (event: React.MouseEvent<HTMLElement>) => void;
   triggerWidth?: string;
+  label?: string;
 }
 export default function Trigger(props: Readonly<ITrigger>) {
   return (
@@ -29,7 +30,7 @@ export default function Trigger(props: Readonly<ITrigger>) {
     >
       {/* Keep the popup anchor mounted when the color changes to or from null. */}
       <IconButton
-        aria-label="Choose color"
+        aria-label={props.label ?? "Choose color"}
         onClick={props.onClick}
         sx={{
           height: "22px",

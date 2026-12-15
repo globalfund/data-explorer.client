@@ -72,7 +72,7 @@ export const ReportBuilderSelectColumnModal: React.FC<{
               "Select Column Structure",
             )}
           </Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
@@ -134,7 +134,9 @@ export const ReportBuilderSelectColumnModal: React.FC<{
               }
               arrow
             >
+              {/* Its own tooltip explains what's needed to continue. */}
               <Button
+                data-no-action-tooltip
                 variant="contained"
                 sx={{
                   fontWeight: "400",

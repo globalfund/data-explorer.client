@@ -75,7 +75,7 @@ export default function Aggregation({
             gap: "8px",
           }}
         >
-          <IconButton onClick={handleOpenMenu}>
+          <IconButton aria-label="Choose aggregation" onClick={handleOpenMenu}>
             {anchorEl ? (
               <KeyboardArrowUp htmlColor="#000" />
             ) : (

@@ -181,7 +181,12 @@ const SortPopper: React.FC<SortPopperProps> = ({
               <Typography color="#000000" fontSize="16px" fontWeight={700}>
                 Sort
               </Typography>
-              <IconButton onClick={handleClose} sx={{ p: 0 }} disableRipple>
+              <IconButton
+                aria-label="Close"
+                onClick={handleClose}
+                sx={{ p: 0 }}
+                disableRipple
+              >
                 <Close />
               </IconButton>
             </Box>

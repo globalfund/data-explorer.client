@@ -93,6 +93,7 @@ export default function StyleTab() {
               Stroke Color
             </Typography>
             <ColorPicker
+              label="Stroke Color"
               color={ColorService.convert(
                 "hex",
                 item?.options?.borderColor || "#000000",
@@ -128,6 +129,7 @@ export default function StyleTab() {
               Background Color
             </Typography>
             <ColorPicker
+              label="Background Color"
               color={ColorService.convert(
                 "hex",
                 item?.options?.backgroundColor ?? "#FFFFFF",
