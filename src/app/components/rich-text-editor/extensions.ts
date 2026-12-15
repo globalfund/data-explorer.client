@@ -137,6 +137,8 @@ export const extensions = [
     heading: false,
     bulletList: false,
     orderedList: false,
+    // Added below; registering it twice doubles its shortcut and `> ` rule.
+    blockquote: false,
     // Otherwise a heading, list or quote at the end gets an empty paragraph
     // after it that is re-added whenever it's deleted.
     trailingNode: false,
