@@ -77,7 +77,12 @@ export const RichEditor: React.FC<{
       sx={{
         ...selectedItem?.options,
         "*": { margin: "0 !important" },
-        blockquote: { margin: "0 40px !important" },
+        // A rule on the left, so a quote doesn't look like an indent and
+        // still shows on centred or right-aligned text.
+        blockquote: {
+          paddingLeft: "16px",
+          borderLeft: "3px solid #98A1AA",
+        },
         ...(hasParent
           ? {
               width: "100%",

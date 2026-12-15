@@ -56,3 +56,22 @@ test("Enter at the end of a heading still starts a new paragraph", () => {
   editor.commands.keyboardShortcut("Enter");
   expect(blocks(editor)).toEqual(["heading", "paragraph"]);
 });
+test("the quote extension is registered once", () => {
+  const editor = setup();
+  const quotes = editor.extensionManager.extensions.filter(
+    (extension) => extension.name === "blockquote",
+  );
+  expect(quotes).toHaveLength(1);
+});
+test("a quote survives saving and reopening, and toggles off", () => {
+  const editor = setup("<p>Quoted line</p><p>Plain line</p>");
+  editor.commands.setTextSelection(2);
+  editor.commands.toggleBlockquote();
+  // The report saves the editor's JSON and reopens the text from it.
+  const reopened = setup();
+  reopened.commands.setContent(editor.getJSON());
+  expect(blocks(reopened)).toEqual(["blockquote", "paragraph"]);
+  reopened.commands.setTextSelection(2);
+  reopened.commands.toggleBlockquote();
+  expect(blocks(reopened)).toEqual(["paragraph", "paragraph"]);
+});

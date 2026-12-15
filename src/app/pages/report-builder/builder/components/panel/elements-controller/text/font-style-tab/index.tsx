@@ -57,6 +57,8 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
         isBulletList: ctx.editor.isActive("bulletList") ?? false,
         isOrderedList: ctx.editor.isActive("orderedList") ?? false,
         isBlockquote: ctx.editor.isActive("blockquote") ?? false,
+        // False inside a list item, which can't be wrapped in a quote.
+        canToggleBlockquote: ctx.editor.can().toggleBlockquote(),
         isStrikethrough: ctx.editor.isActive("strike") ?? false,
         isLink: ctx.editor.isActive("link") ?? false,
         isFontFamilyInter: ctx.editor.isActive("textStyle", {
@@ -176,6 +178,8 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
           height: "36px",
           background: "#fff",
           ":hover": { background: "#f1f3f5" },
+          // The icons set their own fill, so MUI's disabled color misses them.
+          "&.Mui-disabled": { opacity: 0.4 },
         },
         ".active-icon-button": {
           background: "#3154F4",
@@ -394,10 +398,13 @@ export const RTEToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
         </IconButton>
         {/* Blockquote */}
         <IconButton
+          aria-label="Quote"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={
             editorState.isBlockquote ? "active-icon-button" : "icon-button"
           }
+          aria-pressed={editorState.isBlockquote}
+          disabled={!editorState.canToggleBlockquote}
         >
           <Blockquotes />
         </IconButton>

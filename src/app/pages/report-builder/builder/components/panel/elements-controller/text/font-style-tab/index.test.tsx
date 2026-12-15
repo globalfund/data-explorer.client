@@ -112,3 +112,37 @@ test("Google Docs paste keeps plain text plain", () => {
   expect(editor.getHTML()).not.toContain("<strong>");
   expect(weight()).toHaveValue("Light");
 });
+describe("Quote button", () => {
+  const renderWith = (content: string) => {
+    const editor = new Editor({
+      element: document.createElement("div"),
+      extensions,
+      content,
+    });
+    act(() => {
+      editor.commands.setTextSelection(3);
+    });
+    render(<RTEToolbar editor={editor} />);
+    return {
+      editor,
+      quote: () => screen.getByRole("button", { name: "Quote" }),
+    };
+  };
+  test("quotes the paragraph, shows as pressed and removes it again", async () => {
+    const { editor, quote } = renderWith("<p>Quoted line</p>");
+    expect(quote()).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(quote());
+    expect(editor.getHTML()).toBe(
+      "<blockquote><p>Quoted line</p></blockquote>",
+    );
+    expect(quote()).toHaveAttribute("aria-pressed", "true");
+    expect(quote()).toHaveClass("active-icon-button");
+    await userEvent.click(quote());
+    expect(editor.getHTML()).toBe("<p>Quoted line</p>");
+    expect(quote()).toHaveAttribute("aria-pressed", "false");
+  });
+  test("is disabled inside a list item, which can't be quoted", () => {
+    const { quote } = renderWith("<ul><li><p>Item</p></li></ul>");
+    expect(quote()).toBeDisabled();
+  });
+});
