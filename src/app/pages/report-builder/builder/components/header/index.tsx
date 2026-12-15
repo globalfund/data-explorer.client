@@ -60,6 +60,7 @@ import {
 } from "app/pages/report-builder/publish-readiness";
 import { getChartItemTitle } from "app/pages/report-builder/builder/components/chart/title/suggested-title";
 import { PublishReadinessPopover } from "./publish-readiness";
+import { RB_ASSETS_LIST_PATH } from "app/pages/report-builder/data";
 
 export const menuSx = {
   zIndex: 1400,
@@ -1405,8 +1406,8 @@ export const ReportBuilderAssetPageHeader: React.FC = () => {
     }, 200);
   };
 
-  const handleBackToEditClick = () => {
-    navigate(`/report-builder`);
+  const handleBackToAssetsClick = () => {
+    navigate(RB_ASSETS_LIST_PATH);
   };
 
   const open = Boolean(anchorEl);
@@ -1449,11 +1450,11 @@ export const ReportBuilderAssetPageHeader: React.FC = () => {
                   },
                 }}
               >
-                <Link to="/report-builder">
+                <Link to={RB_ASSETS_LIST_PATH}>
                   {getCMSDataField(
                     cmsData,
-                    "pagesReportBuilderBuilder.myReportsButton",
-                    "My Reports",
+                    "pagesReportBuilderBuilder.myAssetsButton",
+                    "My Assets",
                   )}
                 </Link>
                 {!assetQuery.isError && (
@@ -1513,7 +1514,7 @@ export const ReportBuilderAssetPageHeader: React.FC = () => {
                     >
                       <Button
                         startIcon={<BackArrowIcon />}
-                        onClick={handleBackToEditClick}
+                        onClick={handleBackToAssetsClick}
                       >
                         Back to Assets
                       </Button>

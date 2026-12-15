@@ -1,3 +1,4 @@
+import { AxiosResponse } from "axios";
 import axiosInstance from "app/utils/axiosInstance";
 import { RBItemTypes } from "app/pages/report-builder/data";
 import { AssetViewType } from "app/pages/report-builder/main/components/all-assets-view/toolbar";
@@ -417,6 +418,26 @@ export const usePatchReport2 = () => {
   });
 };
 
+// A saved asset change, such as a rename, shows straight away wherever the
+// asset is open (its preview, for one), not only after its cached copy expires.
+// The PATCH returns no body, so the cached asset takes the sent fields, then is
+// fetched again.
+const assetSaved = (
+  queryClient: QueryClient,
+  assetId: string | undefined,
+  data: Partial<RBAssetModel>,
+) => {
+  queryClient.invalidateQueries({ queryKey: ["ReportBuilderGetAssets"] });
+  if (!assetId) return;
+  const queryKey = ["ReportBuilderGetAsset", assetId];
+  queryClient.setQueryData<AxiosResponse<RBAssetModelResponse>>(
+    queryKey,
+    (cached) =>
+      cached && { ...cached, data: { ...cached.data, ...data, id: assetId } },
+  );
+  queryClient.invalidateQueries({ queryKey });
+};
+
 export const usePatchAsset = (assetId?: string) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -427,12 +448,7 @@ export const usePatchAsset = (assetId?: string) => {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ReportBuilderGetAssets"] });
-      queryClient.invalidateQueries({
-        queryKey: ["ReportBuilderGetAsset", assetId],
-      });
-    },
+    onSuccess: (_response, data) => assetSaved(queryClient, assetId, data),
   });
 };
 
@@ -446,9 +462,7 @@ export const usePatchAsset2 = () => {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
         },
       }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ReportBuilderGetAssets"] });
-    },
+    onSuccess: (_response, data) => assetSaved(queryClient, data.id, data),
   });
 };
 

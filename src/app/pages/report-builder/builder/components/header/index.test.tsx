@@ -9,7 +9,8 @@ import {
 } from "app/state/api/action-reducers/report-builder/sync";
 import { createReportItem } from "../../../component-registry/model";
 import { trackPendingChartEdits } from "../chart/pending-edits";
-import { ReportBuilderPageHeader } from "./index";
+import { useGetAsset } from "app/hooks/queries/report-builder";
+import { ReportBuilderAssetPageHeader, ReportBuilderPageHeader } from "./index";
 
 // rb-core.charts can't load under jest; the titles of the bar charts below
 // only need its bar chart dimensions.
@@ -74,9 +75,17 @@ const mockMutation = {
 };
 const mockReportQuery = { isError: false };
 // Where links in the header took the router.
-const RouterPath = () => (
-  <span data-testid="router-path">{useLocation().pathname}</span>
-);
+const RouterPath = () => {
+  const location = useLocation();
+  return (
+    <React.Fragment>
+      <span data-testid="router-path">{location.pathname}</span>
+      <span data-testid="router-url">
+        {location.pathname + location.search}
+      </span>
+    </React.Fragment>
+  );
+};
 const setup = (
   options: {
     dirty?: boolean;
@@ -450,6 +459,56 @@ test.each([false, true])(
     expect(screen.getByText("My Reports")).toBeInTheDocument();
   },
 );
+test("a report preview's breadcrumb goes back to the reports", () => {
+  setup({ preview: true });
+  fireEvent.click(screen.getByRole("link", { name: "My Reports" }));
+  expect(screen.getByTestId("router-url")).toHaveTextContent(
+    /^\/report-builder$/,
+  );
+});
+
+const setupAssetPreview = (query: Record<string, unknown>) => {
+  mockParams.id = "asset-1";
+  jest.mocked(useGetAsset).mockReturnValue(query as any);
+  const store = createStore({
+    RBReportItemsState,
+    RBReportItemsControllerState,
+  });
+  return render(
+    <MemoryRouter initialEntries={["/report-builder/assets/asset-1"]}>
+      <StoreProvider store={store}>
+        <ReportBuilderAssetPageHeader />
+        <RouterPath />
+      </StoreProvider>
+    </MemoryRouter>,
+  );
+};
+test("an asset preview's breadcrumb and Back to Assets both go to the assets list", () => {
+  setupAssetPreview({
+    isError: false,
+    data: { data: { id: "asset-1", name: "Renamed asset" } },
+  });
+  expect(screen.queryByText("My Reports")).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox")).toHaveValue("Renamed asset");
+
+  fireEvent.click(screen.getByText("Back to Assets"));
+  expect(mockNavigate).toHaveBeenCalledWith(
+    "/report-builder?section=allAssets",
+  );
+  fireEvent.click(screen.getByRole("link", { name: "My Assets" }));
+  expect(screen.getByTestId("router-url")).toHaveTextContent(
+    "/report-builder?section=allAssets",
+  );
+});
+test("an asset that can't be loaded still links back to the assets list", () => {
+  setupAssetPreview({ isError: true, data: undefined });
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+  expect(screen.queryByText("Back to Assets")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "My Assets" })).toHaveAttribute(
+    "href",
+    "/report-builder?section=allAssets",
+  );
+});
 
 // A bar chart of allocations that has rendered, so the report shows it.
 const renderedBarChart = (id: string, options: Record<string, any> = {}) => {
