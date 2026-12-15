@@ -4,8 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axiosInstance from "app/utils/axiosInstance";
 import {
   buildListFilter,
+  useGetAsset,
   useGetReport,
   useGetReports,
+  usePatchAsset2,
   usePatchReport,
   usePatchReport2,
   useCreateReport,
@@ -227,6 +229,60 @@ test("a dashboard rename waits for the report's pending editor save", async () =
     { id: "one", name: "New" },
     auth,
   );
+});
+test("a dashboard asset rename shows when its preview opens again", async () => {
+  const { wrapper } = setup();
+  jest
+    .mocked(axiosInstance.get)
+    .mockResolvedValueOnce({ data: { id: "a1", name: "Old" } });
+  const firstVisit = renderHook(() => useGetAsset("a1"), { wrapper });
+  await waitFor(() => expect(firstVisit.result.current.isSuccess).toBe(true));
+  firstVisit.unmount();
+
+  // The server answers 204 with no body.
+  jest.mocked(axiosInstance.patch).mockResolvedValueOnce({ data: "" });
+  jest
+    .mocked(axiosInstance.get)
+    .mockResolvedValueOnce({ data: { id: "a1", name: "New" } });
+  const rename = renderHook(usePatchAsset2, { wrapper });
+  await act(async () => {
+    await rename.result.current.mutateAsync({ id: "a1", name: "New" });
+  });
+  expect(axiosInstance.patch).toHaveBeenCalledWith(
+    "/asset/a1",
+    { id: "a1", name: "New" },
+    auth,
+  );
+
+  // The new name shows from the first render, then the asset is fetched again.
+  const secondVisit = renderHook(() => useGetAsset("a1"), { wrapper });
+  expect(secondVisit.result.current.data?.data.name).toBe("New");
+  expect(secondVisit.result.current.isFetching).toBe(true);
+  await waitFor(() =>
+    expect(secondVisit.result.current.isFetching).toBe(false),
+  );
+  expect(axiosInstance.get).toHaveBeenCalledTimes(2);
+  expect(secondVisit.result.current.data?.data.name).toBe("New");
+});
+test("a failed asset rename leaves the open preview's name as it was", async () => {
+  const { client, wrapper } = setup();
+  jest
+    .mocked(axiosInstance.get)
+    .mockResolvedValueOnce({ data: { id: "a1", name: "Old" } });
+  const preview = renderHook(() => useGetAsset("a1"), { wrapper });
+  await waitFor(() => expect(preview.result.current.isSuccess).toBe(true));
+  const invalidate = jest.spyOn(client, "invalidateQueries");
+  jest
+    .mocked(axiosInstance.patch)
+    .mockRejectedValueOnce(new Error("Rename failed"));
+  const rename = renderHook(usePatchAsset2, { wrapper });
+  await act(async () => {
+    await expect(
+      rename.result.current.mutateAsync({ id: "a1", name: "New" }),
+    ).rejects.toThrow("Rename failed");
+  });
+  expect(preview.result.current.data?.data.name).toBe("Old");
+  expect(invalidate).not.toHaveBeenCalled();
 });
 test("create sends report metadata, settings and items", async () => {
   const { wrapper } = setup();

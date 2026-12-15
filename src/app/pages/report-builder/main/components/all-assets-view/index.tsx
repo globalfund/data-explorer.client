@@ -4,6 +4,7 @@ import Grid from "@mui/material/Grid";
 import capitalize from "lodash/capitalize";
 import { Table } from "app/components/table";
 import Checkbox from "@mui/material/Checkbox";
+import Snackbar from "@mui/material/Snackbar";
 import { useNavigate } from "react-router-dom";
 import { CellComponent } from "tabulator-tables";
 import { useCMSData } from "app/hooks/useCMSData";
@@ -76,6 +77,19 @@ export const AllAssetsView: React.FC<AllAssetsViewProps> = ({
   const [selectedItemForRenaming, setSelectedItemForRenaming] = React.useState<
     string | null
   >(null);
+  const [renameError, setRenameError] = React.useState("");
+  const [renameErrorOpen, setRenameErrorOpen] = React.useState(false);
+
+  // A failed rename leaves the asset's saved name as it was: close the field,
+  // which shows that name again, and say the new one wasn't saved.
+  const handleAssetRenameError = (id: string) => {
+    setSelectedItemForRenaming(null);
+    const name = assets.data.find((a) => a.id === id)?.name;
+    setRenameError(
+      `Couldn't rename ${name ? `"${name}"` : "this asset"}. Please try again.`,
+    );
+    setRenameErrorOpen(true);
+  };
 
   const handleItemMenuClick = (event: React.MouseEvent<HTMLElement>) =>
     setAnchorEl(event.currentTarget);
@@ -136,6 +150,7 @@ export const AllAssetsView: React.FC<AllAssetsViewProps> = ({
             setSelectedItemForRenaming(null);
             refetch();
           },
+          onError: () => handleAssetRenameError(id),
         },
       );
     }
@@ -234,6 +249,7 @@ export const AllAssetsView: React.FC<AllAssetsViewProps> = ({
         onSuccess: () => {
           setSelectedItemForRenaming(null);
         },
+        onError: () => handleAssetRenameError(id),
       },
     );
   };
@@ -682,6 +698,26 @@ export const AllAssetsView: React.FC<AllAssetsViewProps> = ({
             onClick: handleDelete,
           },
         ]}
+      />
+      <Snackbar
+        open={renameErrorOpen}
+        autoHideDuration={5000}
+        message={renameError}
+        onClose={(_e, reason) => {
+          if (reason !== "clickaway") setRenameErrorOpen(false);
+        }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        sx={{
+          "& .MuiPaper-root": {
+            padding: "0px",
+            fontSize: "14px",
+            bgcolor: "#000000",
+            minWidth: "fit-content",
+          },
+          "& .MuiSnackbarContent-message": {
+            padding: "10px",
+          },
+        }}
       />
     </React.Fragment>
   );
