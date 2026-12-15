@@ -120,33 +120,33 @@ const DatasetColumnHeader = ({
           }}
         />
       ) : (
-        <Tooltip
-          disableHoverListener={filterOpen || sortOpen}
-          arrow
-          title={headerTooltip}
-          slotProps={{
-            arrow: {
-              sx: { color: "#000" },
-            },
-            tooltip: {
-              sx: {
-                p: "10px",
-                color: "#ffffff",
-                fontSize: "14px",
-                maxWidth: "280px",
-                bgcolor: "#000000",
-                boxShadow: "0px 2px 3.5px 0px rgba(0, 0, 0, 0.12)",
-              },
-            },
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            width: "100%",
+            minWidth: 0,
           }}
         >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              width: "100%",
-              minWidth: 0,
+          <Tooltip
+            disableHoverListener={filterOpen || sortOpen}
+            arrow
+            title={headerTooltip}
+            slotProps={{
+              arrow: {
+                sx: { color: "#000" },
+              },
+              tooltip: {
+                sx: {
+                  p: "10px",
+                  color: "#ffffff",
+                  fontSize: "14px",
+                  maxWidth: "280px",
+                  bgcolor: "#000000",
+                  boxShadow: "0px 2px 3.5px 0px rgba(0, 0, 0, 0.12)",
+                },
+              },
             }}
           >
             <Box
@@ -180,63 +180,65 @@ const DatasetColumnHeader = ({
                 {column.name}
               </Typography>
             </Box>
-            <SortPopper
-              sorting={sorting}
-              setSorting={setSorting}
-              column={column}
-              anchorEl={sortAnchorEl}
-              handleClose={handleCloseSortPopper}
-            >
-              <IconButton
-                data-cy="rb-sort-column"
-                disableRipple
-                sx={{
-                  padding: 0,
-                  svg: {
-                    display: sortActive || sortOpen ? "block" : undefined,
-                    path: {
-                      stroke: sortActive ? "#3154F4" : "#373D43",
-                    },
+          </Tooltip>
+          <SortPopper
+            sorting={sorting}
+            setSorting={setSorting}
+            column={column}
+            anchorEl={sortAnchorEl}
+            handleClose={handleCloseSortPopper}
+          >
+            <IconButton
+              data-cy="rb-sort-column"
+              aria-label={`Sort by ${column.name}`}
+              disableRipple
+              sx={{
+                padding: 0,
+                svg: {
+                  display: sortActive || sortOpen ? "block" : undefined,
+                  path: {
+                    stroke: sortActive ? "#3154F4" : "#373D43",
                   },
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSortAnchorEl(e.currentTarget);
-                }}
-              >
-                <SortIcon width={16} height={16} />
-              </IconButton>
-            </SortPopper>
-            <FilterPopper
-              filterGroupOptions={filterGroupOptions}
-              setSelectedFilters={setSelectedFilters}
-              selectedFilters={selectedFilters}
-              anchorEl={filterAnchorEl}
-              handleClose={handleCloseFilterPopper}
+                },
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSortAnchorEl(e.currentTarget);
+              }}
             >
-              <IconButton
-                data-cy="rb-filter-column"
-                disableRipple
-                sx={{
-                  padding: 0,
-                  svg: {
-                    display: filterActive || filterOpen ? "block" : undefined,
-                    fill: filterActive ? "#3154F4" : "transparent",
-                    path: {
-                      stroke: filterActive ? "#3154F4" : "#373D43",
-                    },
+              <SortIcon width={16} height={16} />
+            </IconButton>
+          </SortPopper>
+          <FilterPopper
+            filterGroupOptions={filterGroupOptions}
+            setSelectedFilters={setSelectedFilters}
+            selectedFilters={selectedFilters}
+            anchorEl={filterAnchorEl}
+            handleClose={handleCloseFilterPopper}
+          >
+            <IconButton
+              data-cy="rb-filter-column"
+              aria-label={`Filter by ${column.name}`}
+              disableRipple
+              sx={{
+                padding: 0,
+                svg: {
+                  display: filterActive || filterOpen ? "block" : undefined,
+                  fill: filterActive ? "#3154F4" : "transparent",
+                  path: {
+                    stroke: filterActive ? "#3154F4" : "#373D43",
                   },
-                }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setFilterAnchorEl(e.currentTarget);
-                }}
-              >
-                <FilterIcon width={16} height={16} />
-              </IconButton>
-            </FilterPopper>
-          </Box>
-        </Tooltip>
+                },
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setFilterAnchorEl(e.currentTarget);
+              }}
+            >
+              <FilterIcon width={16} height={16} />
+            </IconButton>
+          </FilterPopper>
+        </Box>
       )}
     </Box>
   );

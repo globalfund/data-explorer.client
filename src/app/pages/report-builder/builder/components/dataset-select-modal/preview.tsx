@@ -4,7 +4,6 @@ import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
-import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import SearchIcon from "app/assets/vectors/Search_grants.svg?react";
 import SettingsIcon from "app/assets/vectors/Settings.svg?react";
@@ -256,15 +255,13 @@ const DataPreview: React.FC<DataPreviewProps> = ({
             borderBottom: "0.5px solid #cfd4da",
           }}
         >
-          <Tooltip title="Table settings" arrow>
-            <IconButton
-              aria-label="Table settings"
-              sx={iconButtonSx}
-              disableRipple
-            >
-              <SettingsIcon />
-            </IconButton>
-          </Tooltip>
+          <IconButton
+            aria-label="Table settings"
+            sx={iconButtonSx}
+            disableRipple
+          >
+            <SettingsIcon />
+          </IconButton>
           <Box sx={{ width: "1px", height: 35, bgcolor: "#cfd4da" }} />
           <TextField
             size="small"
@@ -324,20 +321,12 @@ const DataPreview: React.FC<DataPreviewProps> = ({
             </>
           ) : null}
           <Box sx={{ flex: 1 }} />
-          <Tooltip title="Sort columns" arrow>
-            <IconButton
-              disableRipple
-              aria-label="Sort columns"
-              sx={iconButtonSx}
-            >
-              <SortIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Filter rows" arrow>
-            <IconButton aria-label="Filter rows" sx={iconButtonSx}>
-              <FilterIcon />
-            </IconButton>
-          </Tooltip>
+          <IconButton disableRipple aria-label="Sort columns" sx={iconButtonSx}>
+            <SortIcon />
+          </IconButton>
+          <IconButton aria-label="Filter rows" sx={iconButtonSx}>
+            <FilterIcon />
+          </IconButton>
         </Box>
         <SelectedFilters
           filters={filters}
@@ -596,6 +585,7 @@ const DataPreview: React.FC<DataPreviewProps> = ({
               typeof item === "number" ? (
                 <Button
                   key={`page-${item}`}
+                  aria-label={`Page ${item}`}
                   onClick={() => handlePageChange(item)}
                   sx={{
                     ...paginationButtonSx,

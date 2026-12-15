@@ -402,6 +402,7 @@ const ChartSelectModal: React.FC<{
             </Box>
           </Box>
           <IconButton
+            aria-label="Close"
             sx={{
               width: "34px",
               height: "34px",

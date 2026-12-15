@@ -147,7 +147,7 @@ export const ReportBuilderMoveToFolderModal: React.FC<
           <Typography variant="h6" fontSize="16px">
             Move to Folder
           </Typography>
-          <IconButton onClick={onClose} sx={{ mr: "-12px" }}>
+          <IconButton aria-label="Close" onClick={onClose} sx={{ mr: "-12px" }}>
             <CloseIcon fontSize="small" htmlColor="#000" />
           </IconButton>
         </Box>

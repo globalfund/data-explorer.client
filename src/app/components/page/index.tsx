@@ -12,6 +12,7 @@ import {
   ReportBuilderAssetPageHeader,
   ReportBuilderPageHeader,
 } from "app/pages/report-builder/builder/components/header";
+import { ActionTooltips } from "app/pages/report-builder/components/action-tooltips";
 
 export const Page: React.FC = () => {
   useUrlFilters();
@@ -33,9 +34,17 @@ export const Page: React.FC = () => {
     return location.pathname.includes("/assets/");
   }, [location.pathname]);
 
+  // Report Builder buttons name their action in a tooltip. Export views are
+  // rendered for files, so they get none.
+  const actionTooltips =
+    location.pathname.startsWith("/report-builder") && !exportMode ? (
+      <ActionTooltips />
+    ) : null;
+
   if (inReportBuilder) {
     return (
       <React.Fragment>
+        {actionTooltips}
         {exportMode ? null : assetPreviewMode ? (
           <React.Fragment>
             <Header />
@@ -58,6 +67,7 @@ export const Page: React.FC = () => {
 
   return (
     <React.Fragment>
+      {actionTooltips}
       <Header />
       <Container
         maxWidth="lg"

@@ -366,7 +366,10 @@ export const ReportBuilderPageGrid: React.FC<{
         <Box className="top-right-actions">
           {gridReady && (
             <React.Fragment>
-              <IconButton onClick={handleMoreVertClick}>
+              <IconButton
+                aria-label="Grid options"
+                onClick={handleMoreVertClick}
+              >
                 <MoreVert fontSize="small" />
               </IconButton>
               <ReportBuilderPageItemMenu
@@ -378,7 +381,7 @@ export const ReportBuilderPageGrid: React.FC<{
             </React.Fragment>
           )}
           {!gridReady && (
-            <IconButton onClick={handleDeleteItem}>
+            <IconButton aria-label="Delete grid" onClick={handleDeleteItem}>
               <Close fontSize="small" htmlColor="#ea1541" />
             </IconButton>
           )}

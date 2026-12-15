@@ -29,6 +29,7 @@ export default function ColorPickerfield(
         </Typography>
       ) : null}
       <ColorPicker
+        label={typeof props.label === "string" ? props.label : undefined}
         color={ColorService.convert("hex", props.color)}
         onChange={(color) => {
           props.onChange(color.hex);

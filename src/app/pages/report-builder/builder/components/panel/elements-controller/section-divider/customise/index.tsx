@@ -114,6 +114,7 @@ export default function Customise() {
               Line Stroke Color
             </Typography>
             <ColorPicker
+              label="Line Stroke Color"
               color={ColorService.convert(
                 "hex",
                 item?.options?.borderColor ?? "#FFFFFF",

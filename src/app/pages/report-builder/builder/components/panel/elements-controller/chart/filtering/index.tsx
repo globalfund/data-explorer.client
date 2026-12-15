@@ -239,6 +239,7 @@ export default function Filtering({ onBack }: FilteringProps) {
                     key={group.name}
                     data-cy="rb-filter-field"
                     data-id={group.name}
+                    data-tooltip={`Filter by ${group.name}`}
                     onClick={() => {
                       setSelectedValues([
                         ...(appliedFilters[group.name] ?? []),

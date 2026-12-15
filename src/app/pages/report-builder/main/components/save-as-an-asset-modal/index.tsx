@@ -72,7 +72,7 @@ export const SaveAsAssetModal: React.FC<{
               "Save As Asset",
             )}
           </Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

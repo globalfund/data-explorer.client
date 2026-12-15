@@ -47,7 +47,10 @@ const PanelHeader = ({
           gap: "10px",
         }}
       >
-        <IconButton onClick={handleExpandToggle}>
+        <IconButton
+          aria-label={isExpanded ? "Collapse panel" : "Expand panel"}
+          onClick={handleExpandToggle}
+        >
           {isExpanded ? <MinimizeIcon /> : <MaximizeIcon />}
         </IconButton>
         {icon}

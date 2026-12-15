@@ -120,6 +120,10 @@ export default function AlignItems() {
         {/* Font family */}
         <Button
           variant="text"
+          aria-label={`Align horizontal: ${
+            alignHOptions.find((option) => option.value === alignHorizontal)
+              ?.label ?? ""
+          }`}
           onClick={(event) => handleOpenMenu(event, "alignHorizontal")}
           endIcon={
             isAlignHorizontalMenuActive ? (
@@ -164,6 +168,10 @@ export default function AlignItems() {
         {/* Font family */}
         <Button
           variant="text"
+          aria-label={`Align vertical: ${
+            alignVOptions.find((option) => option.value === alignVertical)
+              ?.label ?? ""
+          }`}
           onClick={(event) => handleOpenMenu(event, "alignVertical")}
           endIcon={
             isAlignVerticalMenuActive ? (

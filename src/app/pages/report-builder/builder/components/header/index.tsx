@@ -372,7 +372,10 @@ const ReportBuilderPageHeaderContent: React.FC = () => {
                       onChange={handleNameOnChangeEvent}
                     />
                     {!previewMode && (
-                      <IconButton onClick={handlePencilButtonClick}>
+                      <IconButton
+                        aria-label="Rename report"
+                        onClick={handlePencilButtonClick}
+                      >
                         <Pencil />
                       </IconButton>
                     )}
@@ -756,7 +759,10 @@ const ReportBuilderPageHeaderContent: React.FC = () => {
                       onChange={handleNameOnChangeEvent}
                     />
                     {!previewMode && (
-                      <IconButton onClick={handlePencilButtonClick}>
+                      <IconButton
+                        aria-label="Rename report"
+                        onClick={handlePencilButtonClick}
+                      >
                         <Pencil />
                       </IconButton>
                     )}

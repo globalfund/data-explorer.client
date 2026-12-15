@@ -31,6 +31,7 @@ const DatasetCard = ({
       type="button"
       data-cy="rb-dataset-card"
       data-id={dataset.id}
+      data-tooltip={`Select ${dataset.name}`}
       onClick={() => setSelectedDataset(dataset.id)}
       sx={{
         m: 0,

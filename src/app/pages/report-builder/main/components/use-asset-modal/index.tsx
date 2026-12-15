@@ -73,7 +73,7 @@ export const ReportBuilderUseAssetModal: React.FC<{
           <Typography variant="h6" fontSize="16px">
             Use an Asset
           </Typography>
-          <IconButton onClick={onClose}>
+          <IconButton aria-label="Close" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>

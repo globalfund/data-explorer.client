@@ -148,6 +148,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({
         <Button onClick={handleItemClick(id, "report")}>Preview</Button>
         <IconButton
           id={id}
+          aria-label="Report options"
           data-cy="rb-item-menu-button"
           onClick={handleItemMenuClick}
           sx={{ p: "0px" }}
@@ -314,7 +315,12 @@ export const AssetCard: React.FC<AssetCardProps> = ({
           Use Asset
         </Button>
         <Button onClick={handleItemClick(id, "asset")}>Preview</Button>
-        <IconButton id={id} onClick={handleItemMenuClick} sx={{ p: "0px" }}>
+        <IconButton
+          id={id}
+          aria-label="Asset options"
+          onClick={handleItemMenuClick}
+          sx={{ p: "0px" }}
+        >
           <MoreVert htmlColor="#454545" />
         </IconButton>
       </Box>
@@ -454,6 +460,7 @@ export const FolderCard: React.FC<FolderCardProps> = ({
         <IconButton
           id={id}
           name="folder"
+          aria-label="Folder options"
           sx={{ p: "0px" }}
           onClick={handleItemMenuClick}
         >

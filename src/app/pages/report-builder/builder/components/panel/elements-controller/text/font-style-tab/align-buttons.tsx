@@ -38,6 +38,7 @@ export default function AlignButtons() {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: "13px" }}>
       <IconButton
+        aria-label="Align top"
         onClick={() => handleAlignChange("flex-start")}
         className={
           item?.options?.justifyContent === "flex-start"
@@ -48,6 +49,7 @@ export default function AlignButtons() {
         <AlignTop />
       </IconButton>
       <IconButton
+        aria-label="Align middle"
         onClick={() => handleAlignChange("center")}
         className={
           item?.options?.justifyContent === "center"
@@ -59,6 +61,7 @@ export default function AlignButtons() {
       </IconButton>
 
       <IconButton
+        aria-label="Align bottom"
         onClick={() => handleAlignChange("flex-end")}
         className={
           item?.options?.justifyContent === "flex-end"

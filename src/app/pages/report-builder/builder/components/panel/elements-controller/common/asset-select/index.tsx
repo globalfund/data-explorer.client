@@ -61,6 +61,7 @@ export function AssetSelect({
         {selectedItem ? (
           <Button
             data-cy={`rb-select-${type}`}
+            aria-label={`${type === "chartType" ? "Change chart type" : "Change dataset"}: ${selectedItem}`}
             sx={{
               display: "flex",
               alignItems: "center",

@@ -86,6 +86,11 @@ export const RBDropdown: React.FC<RBDropdownProps> = (props) => {
     <React.Fragment>
       <Button
         disableTouchRipple
+        aria-label={
+          props.label
+            ? `${props.label}: ${selectedItem?.label ?? ""}`
+            : undefined
+        }
         onClick={handleClick}
         sx={{
           gap: "8px",

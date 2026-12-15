@@ -88,6 +88,7 @@ const SelectedSorting: React.FC<SelectedSortingProps> = ({
                       {d.column}
                     </Typography>
                     <IconButton
+                      aria-label={`Remove sort on ${d.column}`}
                       disableRipple
                       sx={{ p: 0, color: "inherit", width: 14, height: 14 }}
                       onClick={() => {
