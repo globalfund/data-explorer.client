@@ -316,7 +316,8 @@ const storeContent: StoreModel = {
   AppliedFilterStringState: persist(AppliedFilterStringState),
   TempAppliedFiltersState: persist(TempAppliedFiltersState),
   // report builder
-  RBReportItemsState: persist(RBReportItemsState),
+  // The undo history holds whole deleted components, so it stays in memory.
+  RBReportItemsState: persist(RBReportItemsState, { deny: ["undoStack"] }),
   RBTooltipTriggerState: RBTooltipTriggerState,
   RBReportItemsControllerState: RBReportItemsControllerState,
   RBReportRTEState: RBReportRTEState,

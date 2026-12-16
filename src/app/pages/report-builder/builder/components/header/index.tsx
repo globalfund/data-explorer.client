@@ -7,6 +7,7 @@ import { keyframes } from "@mui/system";
 import Button from "@mui/material/Button";
 import Toolbar from "@mui/material/Toolbar";
 import Snackbar from "@mui/material/Snackbar";
+import Tooltip from "@mui/material/Tooltip";
 import MenuItem from "@mui/material/MenuItem";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
@@ -48,6 +49,7 @@ import {
 } from "app/pages/report-builder/builder/components/header/data";
 import { AssetLibraryModal } from "app/pages/report-builder/builder/components/asset-library-modal";
 import { Add } from "@mui/icons-material";
+import UndoIcon from "@mui/icons-material/Undo";
 import { ReportBuilderUseAssetModal } from "app/pages/report-builder/main/components/use-asset-modal";
 import { ReportBuilderNewReportModal } from "app/pages/report-builder/main/components/new-report-modal";
 import { isReportItemComplete } from "app/pages/report-builder/component-registry/model";
@@ -60,6 +62,11 @@ import {
 } from "app/pages/report-builder/publish-readiness";
 import { getChartItemTitle } from "app/pages/report-builder/builder/components/chart/title/suggested-title";
 import { PublishReadinessPopover } from "./publish-readiness";
+import {
+  isMacPlatform,
+  undoShortcutLabel,
+  useReportUndo,
+} from "app/pages/report-builder/hooks/useReportUndo";
 
 export const menuSx = {
   zIndex: 1400,
@@ -125,6 +132,12 @@ const ReportBuilderPageHeaderContent: React.FC = () => {
   );
 
   const updateReport = usePatchReport(id);
+  const { canUndo, undo } = useReportUndo();
+  const undoLabel = getCMSDataField(
+    cmsData,
+    "pagesReportBuilderBuilder.undoButton",
+    "Undo",
+  );
   // Shares the page's request. If the report can't be loaded, the page says
   // why; there's nothing here to rename, save, preview or share.
   const loadFailed = useGetReport(id).isError;
@@ -880,6 +893,27 @@ const ReportBuilderPageHeaderContent: React.FC = () => {
                         },
                       }}
                     >
+                      <Tooltip
+                        arrow
+                        title={`${undoLabel} (${undoShortcutLabel()})`}
+                      >
+                        {/* Wrapped so the tooltip still shows while disabled.
+                            It has its own tooltip, so a page-wide tooltip
+                            handler should leave it alone. */}
+                        <span data-no-action-tooltip>
+                          <IconButton
+                            data-cy="rb-undo"
+                            aria-label={undoLabel}
+                            aria-keyshortcuts={
+                              isMacPlatform() ? "Meta+Z" : "Control+Z"
+                            }
+                            disabled={!canUndo}
+                            onClick={() => undo()}
+                          >
+                            <UndoIcon fontSize="small" />
+                          </IconButton>
+                        </span>
+                      </Tooltip>
                       <Button
                         startIcon={<LibraryIcon />}
                         onClick={handleOpenAssetLibrary}
@@ -1112,6 +1146,9 @@ const ReportBuilderPageHeaderContent: React.FC = () => {
     updateReport.isPaused,
     assetLibraryOpen,
     loadFailed,
+    undoLabel,
+    canUndo,
+    undo,
   ]);
 
   const reportPayload = React.useMemo(

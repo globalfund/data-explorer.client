@@ -183,11 +183,30 @@ export interface RBReportItemControllerModel {
   setItem: Action<RBReportItemControllerModel, RBReportItemController>;
 }
 
+/** A deleted component, kept so its deletion can be undone. */
+export interface RBReportUndoEntry {
+  item: RBReportItem;
+  /** Where it was: its index in the report, or among its container's cells. */
+  index: number;
+  /** The grid or column it was in, if it wasn't a top-level component. */
+  parent?: { id: string; type: "grid" | "column" };
+}
+
+/** How many deletions can be undone, oldest dropped first. */
+export const RB_UNDO_LIMIT = 50;
+
 export interface RBReportItemsModel {
   id: string;
   dirty: boolean;
   markClean: Action<RBReportItemsModel>;
   items: RBReportItem[];
+  /**
+   * Deletions that can be undone, last one last. Only deletions for now.
+   * Kept for the open report only, and never saved or persisted.
+   */
+  undoStack: RBReportUndoEntry[];
+  /** Puts back the last deleted component, where it was. */
+  undo: Action<RBReportItemsModel>;
   settings: {
     width: string;
     height: string;
@@ -496,6 +515,21 @@ export interface RBFilteredDatasetResponse {
   count: number;
 }
 
+const pushUndo = (
+  state: { undoStack: RBReportUndoEntry[] },
+  entry: RBReportUndoEntry,
+) => {
+  state.undoStack.push(entry);
+  if (state.undoStack.length > RB_UNDO_LIMIT) {
+    state.undoStack.splice(0, state.undoStack.length - RB_UNDO_LIMIT);
+  }
+};
+
+const isContainer = (
+  item: RBReportItem | undefined,
+): item is ReportItemOf<"grid" | "column"> =>
+  item?.type === "grid" || item?.type === "column";
+
 export const RBReportItemsState: RBReportItemsModel = {
   id: "",
   dirty: false,
@@ -503,6 +537,40 @@ export const RBReportItemsState: RBReportItemsModel = {
     state.dirty = false;
   }),
   items: [],
+  undoStack: [],
+  undo: action((state) => {
+    const entry = state.undoStack.pop();
+    if (!entry) return;
+    const { item, index, parent } = entry;
+
+    if (!parent) {
+      if (state.items.some((i) => i.id === item.id)) return;
+      state.items.splice(Math.min(index, state.items.length), 0, item);
+      state.dirty = true;
+      return;
+    }
+
+    // Deleting a cell's component leaves an empty cell with the same id. If
+    // that cell has since been filled, or is gone, there's nowhere to put it
+    // back.
+    const container = state.items.find((i) => i.id === parent.id);
+    if (!isContainer(container)) return;
+    const cells = container.data.items;
+    const cellIndex = cells.findIndex((c) => c?.id === item.id);
+    const cell = cells[cellIndex];
+    if (!cell || cell.type !== "unknown") return;
+
+    // The cell keeps a size it was given after the deletion.
+    const options = { ...item.options };
+    for (const key of ["width", "height"] as const) {
+      const size = cell.options?.[key];
+      if (size !== undefined && size !== (item.options?.[key] || "100%")) {
+        options[key] = size;
+      }
+    }
+    cells[cellIndex] = { ...item, options } as RBReportItem;
+    state.dirty = true;
+  }),
   settings: {
     width: "0",
     height: "0",
@@ -525,7 +593,9 @@ export const RBReportItemsState: RBReportItemsModel = {
     state.dirty = true;
   }),
   removeItem: action((state, payload) => {
-    if (state.items.some((item) => item.id === payload)) {
+    const index = state.items.findIndex((item) => item.id === payload);
+    if (index !== -1) {
+      pushUndo(state, { item: debug(state.items[index]), index });
       state.dirty = true;
     }
     state.items = state.items.filter((item) => item.id !== payload);
@@ -564,6 +634,13 @@ export const RBReportItemsState: RBReportItemsModel = {
       );
       const itemToDelete = state.items[gridIndex].data.items[itemIndex];
       if (itemIndex !== -1) {
+        if (itemToDelete.type !== "unknown") {
+          pushUndo(state, {
+            item: debug(itemToDelete),
+            index: itemIndex,
+            parent: { id: gridId, type: state.items[gridIndex].type },
+          });
+        }
         state.items[gridIndex].data.items.splice(itemIndex, 1, {
           id: itemId,
           type: "unknown",
@@ -676,6 +753,8 @@ export const RBReportItemsState: RBReportItemsModel = {
     state.dirty = true;
   }),
   hydrateReport: action((state, payload) => {
+    // Coming back to the same report (from Preview, say) keeps its undo.
+    if (state.id !== payload.id) state.undoStack = [];
     state.id = payload.id;
     state.dirty = false;
     state.settings = payload.settings;
@@ -687,6 +766,7 @@ export const RBReportItemsState: RBReportItemsModel = {
     state.id = "";
     state.dirty = false;
     state.items = [];
+    state.undoStack = [];
     state.name = "";
     state.description = "";
     state.settings = {

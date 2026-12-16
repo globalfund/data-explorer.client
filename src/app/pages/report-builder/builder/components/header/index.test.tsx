@@ -532,3 +532,44 @@ test("sharing waits until every chart in the report has a title", () => {
     parent: { id: "grid", type: "grid", open: false },
   });
 });
+
+test("Undo is off until there's a deletion to undo, then puts it back", () => {
+  const { store } = setup();
+  const undo = screen.getByRole("button", { name: "Undo" });
+  expect(undo).toBeDisabled();
+
+  act(() => store.getActions().RBReportItemsState.removeItem("complete"));
+  expect(undo).toBeEnabled();
+  fireEvent.click(undo);
+  expect(
+    store.getState().RBReportItemsState.items.map((item) => item.id),
+  ).toEqual(["empty", "complete"]);
+  expect(store.getState().RBReportItemsControllerState.item).toMatchObject({
+    id: "complete",
+  });
+  expect(undo).toBeDisabled();
+});
+test.each([
+  ["Win32", "Undo (Ctrl+Z)", "Control+Z"],
+  ["MacIntel", "Undo (⌘Z)", "Meta+Z"],
+])(
+  "Undo's tooltip shows its name and shortcut, even while off (%s)",
+  (platform, tooltip, keys) => {
+    const spy = jest
+      .spyOn(window.navigator, "platform", "get")
+      .mockReturnValue(platform);
+    setup();
+    const undo = screen.getByRole("button", { name: "Undo" });
+    expect(undo).toHaveAttribute("aria-keyshortcuts", keys);
+    fireEvent.mouseOver(undo.parentElement!);
+    advance(200);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(tooltip);
+    spy.mockRestore();
+  },
+);
+test("Preview has no Undo button", () => {
+  setup({ preview: true });
+  expect(
+    screen.queryByRole("button", { name: "Undo" }),
+  ).not.toBeInTheDocument();
+});

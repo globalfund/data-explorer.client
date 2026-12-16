@@ -7,6 +7,7 @@ import {
   RBReportRTEState,
   RBTooltipTriggerState,
   FilterOptionGroupsState,
+  RB_UNDO_LIMIT,
 } from "./sync";
 import { createReportItem } from "app/pages/report-builder/component-registry/model";
 
@@ -256,5 +257,196 @@ test("editor transient state actions do not alter persisted report state", () =>
     rte: { content: "<p>Text</p>", activeRTE: null },
     tooltip: { tooltip: { visible: true, id: "one" } },
     filters: { value: [{ name: "country", options: [] }] },
+  });
+});
+
+// A chart with a dataset, mapping, filters and settings, as a deleted one has.
+const boundChart = (id: string, context?: "grid") => {
+  const chart = createReportItem("chart", {
+    id,
+    context,
+    initialized: true,
+    options: { title: "Deaths by year", showLegend: false },
+  });
+  chart.data = {
+    dataset: "dataset-1",
+    chartType: "bar",
+    mapping: { bars: { value: ["year"], mappedType: ["date"] } },
+    appliedFilters: { country: ["Kenya"] },
+  };
+  return chart;
+};
+
+describe("undo", () => {
+  test("puts a deleted component back where it was, with everything it had", () => {
+    seed();
+    const chart = boundChart("chart");
+    actions().addItem(chart);
+    actions().addItem(createReportItem("image", { id: "image" }));
+    actions().markClean();
+
+    actions().removeItem("chart");
+    expect(report().items.map((i) => i.id)).toEqual(["text-1", "image"]);
+    expect(report().undoStack).toHaveLength(1);
+
+    actions().markClean();
+    actions().undo();
+    expect(report().items.map((i) => i.id)).toEqual([
+      "text-1",
+      "chart",
+      "image",
+    ]);
+    expect(report().items[1]).toEqual(chart);
+    expect(report().dirty).toBe(true);
+    expect(report().undoStack).toEqual([]);
+
+    // Nothing left to undo.
+    const before = report();
+    actions().undo();
+    expect(report()).toBe(before);
+  });
+
+  test("undoes the latest deletion first", () => {
+    seed();
+    actions().addItem(createReportItem("image", { id: "a" }));
+    actions().addItem(createReportItem("image", { id: "b" }));
+    actions().removeItem("a");
+    actions().removeItem("b");
+    actions().undo();
+    expect(report().items.map((i) => i.id)).toEqual(["text-1", "b"]);
+    actions().undo();
+    expect(report().items.map((i) => i.id)).toEqual(["text-1", "a", "b"]);
+  });
+
+  test("puts a component back at the end if the report has shrunk since", () => {
+    seed();
+    actions().addItem(createReportItem("image", { id: "a" }));
+    actions().addItem(createReportItem("image", { id: "b" }));
+    actions().removeItem("b");
+    actions().removeItem("a");
+    actions().removeItem("text-1");
+    // Brings text-1 back, then a (at 1), then b (at 2).
+    actions().undo();
+    actions().undo();
+    actions().undo();
+    expect(report().items.map((i) => i.id)).toEqual(["text-1", "a", "b"]);
+  });
+
+  test.each(["grid", "column"] as const)(
+    "puts a %s's deleted component back in its cell",
+    (type) => {
+      const parent = createReportItem(type, { id: "parent", columns: 2 });
+      const chart = {
+        ...boundChart(parent.data.items[1].id, "grid"),
+        options: { ...boundChart("x").options, width: "50%", height: "220px" },
+      };
+      parent.data.items[1] = chart;
+      actions().setItems([parent]);
+      actions().markClean();
+
+      actions().deleteGridItem({ gridId: "parent", itemId: chart.id });
+      expect(report().undoStack).toEqual([
+        { item: chart, index: 1, parent: { id: "parent", type } },
+      ]);
+      actions().markClean();
+      actions().undo();
+      const current = report().items[0] as typeof parent;
+      expect(current.data.items[1]).toEqual(chart);
+      expect(current.data.items[0]).toEqual(parent.data.items[0]);
+      expect(report().dirty).toBe(true);
+    },
+  );
+
+  test("a cell resized after the deletion keeps its new size", () => {
+    const parent = createReportItem("column", { id: "parent", columns: 2 });
+    const image = createReportItem("image", {
+      id: parent.data.items[0].id,
+      options: { width: "50%", height: "220px", borderRadius: "8px" },
+    });
+    parent.data.items[0] = image;
+    actions().setItems([parent]);
+    actions().deleteGridItem({ gridId: "parent", itemId: image.id });
+    const emptyCell = (report().items[0] as typeof parent).data.items[0];
+    actions().editGridItem({
+      gridId: "parent",
+      item: { ...emptyCell, options: { width: "70%", height: "220px" } },
+    });
+    actions().undo();
+    expect((report().items[0] as typeof parent).data.items[0]).toEqual({
+      ...image,
+      options: { ...image.options, width: "70%" },
+    });
+  });
+
+  test("a component goes back into its cell once its container is back", () => {
+    const parent = createReportItem("grid", { id: "parent", columns: 2 });
+    const image = createReportItem("image", { id: parent.data.items[0].id });
+    parent.data.items[0] = image;
+    actions().setItems([parent]);
+    actions().deleteGridItem({ gridId: "parent", itemId: image.id });
+    actions().removeItem("parent");
+    expect(report().items).toEqual([]);
+    actions().undo();
+    actions().undo();
+    expect(report().items).toEqual([parent]);
+  });
+
+  test("a cell filled since the deletion keeps what's in it", () => {
+    const parent = createReportItem("grid", { id: "parent", columns: 2 });
+    const image = createReportItem("image", { id: parent.data.items[0].id });
+    parent.data.items[0] = image;
+    actions().setItems([parent]);
+    actions().deleteGridItem({ gridId: "parent", itemId: image.id });
+    const text = createReportItem("text", { id: image.id });
+    actions().editGridItem({ gridId: "parent", item: text });
+    actions().undo();
+    expect((report().items[0] as typeof parent).data.items[0]).toEqual(text);
+    expect(report().undoStack).toEqual([]);
+  });
+
+  test("emptying an empty cell isn't a deletion to undo", () => {
+    const parent = createReportItem("grid", { id: "parent", columns: 2 });
+    actions().setItems([parent]);
+    actions().deleteGridItem({
+      gridId: "parent",
+      itemId: parent.data.items[0].id,
+    });
+    expect(report().undoStack).toEqual([]);
+  });
+
+  test("history is kept for the open report only, and capped", () => {
+    seed();
+    actions().removeItem("text-1");
+    // Back from Preview: the same report.
+    actions().hydrateReport({
+      id: "report-1",
+      name: "Saved",
+      description: "",
+      settings: report().settings,
+      items: [],
+    });
+    expect(report().undoStack).toHaveLength(1);
+    // Another report.
+    actions().hydrateReport({
+      id: "report-2",
+      name: "Other",
+      description: "",
+      settings: report().settings,
+      items: [],
+    });
+    expect(report().undoStack).toEqual([]);
+
+    actions().setItems(
+      Array.from({ length: RB_UNDO_LIMIT + 2 }, (_, i) =>
+        createReportItem("image", { id: `image-${i}` }),
+      ),
+    );
+    report().items.forEach((item) => actions().removeItem(item.id));
+    expect(report().undoStack).toHaveLength(RB_UNDO_LIMIT);
+    // The oldest two went.
+    expect(report().undoStack[0].item.id).toBe("image-2");
+
+    actions().resetReport();
+    expect(report().undoStack).toEqual([]);
   });
 });

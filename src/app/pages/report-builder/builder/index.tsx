@@ -24,6 +24,7 @@ import { ReportBuilderMobileBottomBar } from "app/pages/report-builder/main/comp
 import { createReportItem } from "app/pages/report-builder/component-registry/model";
 import { ReportItemContent } from "app/pages/report-builder/component-registry/renderer";
 import { ReportBuilderLoadError } from "app/pages/report-builder/components/load-error";
+import { useReportEditorShortcuts } from "app/pages/report-builder/hooks/useReportEditorShortcuts";
 
 const ReportBuilderDesktopPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -135,6 +136,11 @@ const ReportBuilderDesktopPage: React.FC = () => {
   const thumbnail = React.useMemo(() => {
     return searchParams.get("screenshot") === "true";
   }, [searchParams]);
+
+  // Delete or Backspace deletes the selected component; Ctrl+Z undoes that.
+  useReportEditorShortcuts(
+    !reportQuery.isLoading && !reportQuery.isError && isOwner && !thumbnail,
+  );
 
   React.useEffect(() => {
     window.addEventListener("keydown", handleKeyDown);
